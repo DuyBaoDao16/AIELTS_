@@ -93,16 +93,14 @@ export const ListeningTranscriptEditor: React.FC<Props> = ({
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs transition-all">
+    <div className="ui-passage-card bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-2xs transition-all">
       {/* Header bar */}
       <div className="bg-slate-50/80 border-b border-slate-200 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">
-            <FileText className="w-4 h-4" />
-          </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-sm font-bold text-slate-900">
+              <span className="inline-flex items-center justify-center w-[22px] h-[22px] rounded-full bg-blue-600 text-white text-xs font-extrabold shrink-0 shadow-[0_0_0_3px_rgba(37,99,235,.16)]">2</span>
+              <span className="text-base font-bold text-slate-900">
                 {mode === 'full_test'
                   ? '4 Đoạn Transcript Băng Nghe (Part 1 – 2 – 3 – 4)'
                   : `Transcript Băng Nghe (Part ${sectionNumber})`}

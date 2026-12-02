@@ -43,6 +43,12 @@ import {
   Loader2,
   X,
   Maximize2,
+  Calendar,
+  Tag,
+  AlertCircle,
+  RotateCcw,
+  Copy,
+  Lightbulb,
 } from 'lucide-react';
 import {
   chunkArray,
@@ -145,6 +151,9 @@ export const ListeningModule: React.FC<Props> = ({
 
   // List filters
   const [listSearch, setListSearch] = useState('');
+  const [listFilterMode, setListFilterMode] = useState('');
+  const [listFilterScore, setListFilterScore] = useState('');
+  const [listSortBy, setListSortBy] = useState('date-desc');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Check draft on mount (local) + cloud when signed in
@@ -1031,7 +1040,7 @@ export const ListeningModule: React.FC<Props> = ({
           onOpenImageModal={(img) => setActiveImgModal(img)}
         />
       ) : activeTab === 'input' && (
-        <div className="space-y-5" onPaste={handlePasteImages}>
+        <div className="ui-bento-grid space-y-5" onPaste={handlePasteImages}>
           {/* Editing Banner */}
           {editingTestId && (
             <div className="bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-2xs">
@@ -1062,9 +1071,9 @@ export const ListeningModule: React.FC<Props> = ({
 
           {/* Draft Recovery Banner */}
           {draftBannerTime && !editingTestId && (
-            <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-2xs">
               <div className="flex items-center gap-2 text-xs text-indigo-900">
-                <Sparkles className="w-4 h-4 text-indigo-600" />
+                <Sparkles className="w-4 h-4 text-blue-600" />
                 <span>
                   Có bản nháp nghe chưa lưu tự động từ lúc <strong className="text-indigo-950">{draftBannerTime}</strong>
                 </span>
@@ -1073,7 +1082,7 @@ export const ListeningModule: React.FC<Props> = ({
                 <button
                   type="button"
                   onClick={handleRestoreDraft}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer"
                 >
                   ↻ Khôi Phục Nháp
                 </button>
@@ -1089,40 +1098,35 @@ export const ListeningModule: React.FC<Props> = ({
           )}
 
           {/* Test Metadata Box */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3.5 flex-wrap gap-2">
+          <div className="ui-form-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+            <div className="ui-form-head flex items-center justify-between border-b border-slate-100 pb-3.5 flex-wrap gap-2">
               <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                <Headphones className="w-5 h-5 text-indigo-600" />
-                <span>Thông Tin Đề Thi IELTS Listening</span>
+                <span>📌 Thông Tin Đề Thi Listening</span>
                 <span className="text-xs font-normal text-slate-500">
                   ({sectionMode === 'full_test' ? 'Cả Đề 40 câu (Part 1–4)' : `Part ${sectionNumber} lẻ`})
                 </span>
               </h2>
 
-              <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-semibold">
+              <div className="dm-seg" role="group" aria-label="Loại đề">
                 <button
                   type="button"
+                  className={sectionMode === 'full_test' ? 'on' : ''}
                   onClick={() => {
                     setSectionMode('full_test');
                     setTotalCount(40);
                     triggerAutoDraft();
                   }}
-                  className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                    sectionMode === 'full_test' ? 'bg-white text-indigo-700 shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
-                  }`}
                 >
                   Cả Đề (40 câu)
                 </button>
                 <button
                   type="button"
+                  className={sectionMode === 'section' ? 'on' : ''}
                   onClick={() => {
                     setSectionMode('section');
                     setTotalCount(10);
                     triggerAutoDraft();
                   }}
-                  className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                    sectionMode === 'section' ? 'bg-white text-indigo-700 shadow-2xs font-bold' : 'text-slate-600 hover:text-slate-900'
-                  }`}
                 >
                   Part Lẻ (P1 / P2 / P3 / P4)
                 </button>
@@ -1141,7 +1145,7 @@ export const ListeningModule: React.FC<Props> = ({
                     triggerAutoDraft();
                   }}
                   placeholder="VD: Đề Nghe 01 - Section 1"
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 font-medium"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
                 />
               </div>
 
@@ -1154,16 +1158,16 @@ export const ListeningModule: React.FC<Props> = ({
                     setTestDate(e.target.value);
                     triggerAutoDraft();
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-indigo-500 font-medium"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
                 />
               </div>
             </div>
 
             {/* Form Fields Row 2 */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+            <div className="ui-metric-row grid grid-cols-2 sm:grid-cols-5 gap-3.5">
               {sectionMode === 'section' && (
-                <div>
-                  <label className="text-xs font-bold text-indigo-700 block mb-1">Phần (Part)</label>
+                <div className="ui-field ui-field--passage">
+                  <label className="text-xs font-bold text-blue-700 block mb-1">Phần (Part)</label>
                   <select
                     value={sectionNumber}
                     onChange={(e) => {
@@ -1172,7 +1176,7 @@ export const ListeningModule: React.FC<Props> = ({
                       setTotalCount(10);
                       triggerAutoDraft();
                     }}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 font-semibold"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 font-semibold"
                   >
                     <option value={1}>Part 1 (Hội thoại đời sống)</option>
                     <option value={2}>Part 2 (Độc thoại hướng dẫn)</option>
@@ -1182,7 +1186,7 @@ export const ListeningModule: React.FC<Props> = ({
                 </div>
               )}
 
-              <div>
+              <div className="ui-field ui-field--difficulty">
                 <label className="text-xs font-bold text-slate-700 block mb-1">Độ khó đề thi</label>
                 <select
                   value={testDifficulty}
@@ -1190,7 +1194,7 @@ export const ListeningModule: React.FC<Props> = ({
                     setTestDifficulty(e.target.value as ListeningDifficulty);
                     triggerAutoDraft();
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 font-semibold"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 font-semibold"
                 >
                   <option value="cambridge_easy">Đề dễ (Cam 10–14)</option>
                   <option value="cambridge_standard">Đề chuẩn Cam (15–19)</option>
@@ -1199,7 +1203,7 @@ export const ListeningModule: React.FC<Props> = ({
                 </select>
               </div>
 
-              <div>
+              <div className="ui-field ui-field--correct">
                 <label className="text-xs font-bold text-emerald-700 block mb-1">Số câu đúng</label>
                 <input
                   type="number"
@@ -1216,7 +1220,7 @@ export const ListeningModule: React.FC<Props> = ({
                 />
               </div>
 
-              <div>
+              <div className="ui-field ui-field--total">
                 <label className="text-xs font-bold text-slate-700 block mb-1">Tổng số câu</label>
                 <input
                   type="number"
@@ -1227,11 +1231,11 @@ export const ListeningModule: React.FC<Props> = ({
                     setTotalCount(v);
                     triggerAutoDraft();
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500 text-center font-extrabold font-mono"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:bg-white focus:border-blue-500 text-center font-extrabold font-mono"
                 />
               </div>
 
-              <div className="col-span-2 sm:col-span-1">
+              <div className="ui-field ui-field--band col-span-2 sm:col-span-1">
                 <label className="text-xs font-bold text-amber-700 block mb-1">Band ước tính</label>
                 <div className="w-full bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-black text-amber-800 text-center font-mono">
                   {bandScore || '0.0'}
@@ -1258,26 +1262,25 @@ export const ListeningModule: React.FC<Props> = ({
           />
 
           {/* Multi-image Upload & OCR Scan Dropzone */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
+          <div className="ui-scanner-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <ImageIcon className="w-5 h-5 text-indigo-600" />
-                  <span>Dán & Tải Ảnh Bài Thi / Phiếu Đáp Án Listening (Nén Tự Động)</span>
+                <h3 className="text-base font-bold text-slate-900 leading-snug">
+                  Dán &amp; Tải Ảnh Bài Thi / Phiếu Đáp Án Listening (Nén Tự Động)
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Nhấn <strong className="text-indigo-700 font-mono">Ctrl + V</strong> dán ảnh bài làm hoặc kéo thả nhiều ảnh cùng lúc. AI tự động trích xuất câu sai, tạo phản biện phủ đầu & chẩn đoán tư duy theo 4 nhóm lỗi A · B · P · S!
+                <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                  Nhấn <strong className="text-blue-700 font-mono">Ctrl + V</strong> dán ảnh bài làm hoặc kéo thả nhiều ảnh cùng lúc. AI tự động trích xuất câu sai, tạo phản biện phủ đầu &amp; chẩn đoán tư duy theo 4 nhóm lỗi A · B · P · S!
                 </p>
               </div>
 
-              <label className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center gap-1.5 cursor-pointer transition-colors">
+              <label className="dm-btn cursor-pointer">
                 <UploadCloud className="w-4 h-4" />
                 <span>{isCompressingImages ? 'Đang nén...' : 'Chọn nhiều ảnh từ máy'}</span>
                 <input
                   type="file"
                   multiple
                   accept="image/*"
-                  onChange={(e) => handleAddImageFiles(e.target.files)}
+                  onChange={(e) => { handleAddImageFiles(e.target.files); e.target.value = ''; }}
                   className="hidden"
                 />
               </label>
@@ -1285,26 +1288,26 @@ export const ListeningModule: React.FC<Props> = ({
 
             <div
               tabIndex={0}
-              className="border-2 border-dashed border-slate-300 hover:border-indigo-500 rounded-2xl p-6 bg-slate-50/70 text-center transition-all cursor-pointer flex flex-col items-center justify-center min-h-[110px]"
-              onClick={() => {
-                const el = document.getElementById('lis-file-input');
-                if (el) el.click();
-              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => { e.preventDefault(); handleAddImageFiles(e.dataTransfer.files); }}
+              onClick={() => { const el = document.getElementById('lis-file-input'); if (el) el.click(); }}
+              className="dm-drop"
+              title="Bấm vào đây rồi nhấn Ctrl+V để dán ảnh"
             >
               <input
                 id="lis-file-input"
                 type="file"
                 multiple
                 accept="image/*"
-                onChange={(e) => handleAddImageFiles(e.target.files)}
+                onChange={(e) => { handleAddImageFiles(e.target.files); e.target.value = ''; }}
                 className="hidden"
               />
-              <UploadCloud className="w-8 h-8 text-indigo-500 mb-2" />
-              <div className="text-xs sm:text-sm font-bold text-slate-800">
-                Kéo thả nhiều ảnh vào đây, hoặc nhấn <strong className="text-indigo-600 font-mono">Ctrl + V</strong> bất cứ đâu
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Hỗ trợ ảnh chụp màn hình bài thi Cam, ảnh chấm điểm online, ảnh phiếu trả lời hoặc bản đồ Map Labelling.
+              <ImageIcon className="w-10 h-10 mb-3 stroke-[1.5]" />
+              <p className="text-sm sm:text-base font-bold max-w-md">
+                Click vào đây rồi nhấn <span className="font-mono font-black">Ctrl + V</span> để dán ảnh đề / bài làm
+              </p>
+              <p className="text-sm mt-1.5 leading-relaxed">
+                Hoặc kéo thả nhiều file ảnh vào đây (AI sẽ tự động nén nhẹ &amp; giữ độ sắc nét tối đa)
               </p>
             </div>
 
@@ -1369,7 +1372,7 @@ export const ListeningModule: React.FC<Props> = ({
                 type="button"
                 onClick={handleBatchScanAll}
                 disabled={isScanningAll || (uploadedImages.length === 0 && !hasAnyTranscript)}
-                className="px-6 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+                className="dm-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
               >
                 {isScanningAll ? (
                   <>
@@ -1386,17 +1389,17 @@ export const ListeningModule: React.FC<Props> = ({
             </div>
 
             {isScanningAll && (
-              <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2 animate-in fade-in duration-200">
+              <div className="p-4 rounded-xl bg-blue-50 border border-blue-200 space-y-2 animate-in fade-in duration-200">
                 <div className="flex items-center justify-between text-xs font-bold text-indigo-950">
                   <span className="flex items-center gap-2">
-                    <Loader2 className="w-4 h-4 text-indigo-600 animate-spin" />
+                    <Loader2 className="w-4 h-4 text-blue-600 animate-spin" />
                     <span>{scanStatusText}</span>
                   </span>
                   <span className="font-mono">{scanProgressPct}%</span>
                 </div>
-                <div className="w-full h-2 bg-indigo-200 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-blue-200 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-indigo-600 transition-all duration-300"
+                    className="h-full bg-blue-600 transition-all duration-300"
                     style={{ width: `${scanProgressPct}%` }}
                   />
                 </div>
@@ -1418,14 +1421,14 @@ export const ListeningModule: React.FC<Props> = ({
           </div>
 
           {/* 4 Steps Pills Header (Parity with Reading) */}
-          <div className="flex items-center justify-center gap-2 flex-wrap pt-2">
+          <div className="ui-steps-card flex items-center justify-center gap-2 flex-wrap pt-2">
             <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 shadow-2xs">
               1. Giải thích đáp án đúng
             </span>
             <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-rose-700 border border-rose-200 shadow-2xs">
               2. Vạch trần bẫy & Phủ đầu phản biện
             </span>
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-700 border border-indigo-200 shadow-2xs">
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-blue-700 border border-blue-200 shadow-2xs">
               3. Hỏi đáp trực tiếp & Gợi ý lỗi A · B · P · S
             </span>
             <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-amber-700 border border-amber-200 shadow-2xs">
@@ -1433,16 +1436,17 @@ export const ListeningModule: React.FC<Props> = ({
             </span>
           </div>
 
-          {/* Questions Container */}
-          <div className="space-y-4">
+          {/* Questions + Step 5 side-by-side */}
+          <div className="ui-step5-anchor -mt-1">
+            <div id="questions-section" className="space-y-4 ui-step5-main">
             <div className="flex items-center justify-between gap-3 flex-wrap px-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <Headphones className="w-5 h-5 text-indigo-600" />
+                  <Headphones className="w-5 h-5 text-blue-600" />
                   <span>Các Câu Sai Đã Phân Tích ({questions.length})</span>
                 </span>
                 {enrichingQuestionIds.length > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     <span>Đang tăng tốc phân tích phủ đầu {enrichingQuestionIds.length} câu...</span>
                   </span>
@@ -1454,16 +1458,16 @@ export const ListeningModule: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => setListeningSubView('review')}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1.5 shadow-2xs cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+                    <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                     <span>Mở giao diện Chia Đôi ({questions.length} câu)</span>
                   </button>
                 )}
                 <button
                   type="button"
                   onClick={handleAddQuestion}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Thêm Câu Mới Thủ Công</span>
@@ -1475,7 +1479,7 @@ export const ListeningModule: React.FC<Props> = ({
             {sectionMode === 'full_test' && questions.length > 0 && (
               <div className="bg-white border border-slate-200 rounded-2xl p-2.5 flex items-center gap-2 flex-wrap shadow-2xs">
                 <span className="text-xs font-bold text-slate-600 px-2 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-indigo-600" />
+                  <Layers className="w-4 h-4 text-blue-600" />
                   <span>Lọc theo Part:</span>
                 </span>
                 <button
@@ -1483,7 +1487,7 @@ export const ListeningModule: React.FC<Props> = ({
                   onClick={() => setQuestionPartFilter('all')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     questionPartFilter === 'all'
-                      ? 'bg-indigo-600 text-white shadow-xs'
+                      ? 'bg-blue-600 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
@@ -1498,7 +1502,7 @@ export const ListeningModule: React.FC<Props> = ({
                       type="button"
                       onClick={() => setQuestionPartFilter(pNum as 1 | 2 | 3 | 4)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                        isActive ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        isActive ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       <span>Part {pNum}</span>
@@ -1523,13 +1527,13 @@ export const ListeningModule: React.FC<Props> = ({
                 <Headphones className="w-10 h-10 text-slate-300 mx-auto" />
                 <h3 className="text-sm font-bold text-slate-700">Chưa có câu sai nào được phân tích</h3>
                 <p className="text-xs text-slate-500 max-w-md mx-auto">
-                  Dán ảnh bài thi ở khung phía trên và nhấn <strong className="text-indigo-600">"Quét & Phân Tích Bằng AI"</strong> để AI tự động trích xuất mọi câu sai, hoặc mở ngay đề mẫu Cam 18 để xem phân tích chuẩn 4 bước.
+                  Dán ảnh bài thi ở khung phía trên và nhấn <strong className="text-blue-600">"Quét & Phân Tích Bằng AI"</strong> để AI tự động trích xuất mọi câu sai, hoặc mở ngay đề mẫu Cam 18 để xem phân tích chuẩn 4 bước.
                 </p>
                 <div className="flex items-center justify-center gap-2.5 flex-wrap pt-1">
                   <button
                     type="button"
                     onClick={handleAddQuestion}
-                    className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Thêm câu đầu tiên</span>
@@ -1538,7 +1542,7 @@ export const ListeningModule: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={() => handleEditTestFromList(tests[0])}
-                      className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4 text-amber-300" />
                       <span>Mở đề "{tests[0].name}" ({tests[0].questions?.length || 0} câu)</span>
@@ -1566,128 +1570,193 @@ export const ListeningModule: React.FC<Props> = ({
             )}
           </div>
 
-          {/* Bottom Actions Bar */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3 shadow-2xs">
-            <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
+          <div className="ui-actions-card ui-actions-card--step5 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">
+            <div className="flex items-center gap-4 text-sm font-semibold text-slate-700 flex-wrap">
               <span>
-                📊 <strong className="text-indigo-700 font-mono font-black">{questions.length}</strong> câu sai
+                <strong className="text-blue-700 font-mono font-black">{questions.length}</strong> câu sai
               </span>
               <span>
-                ⚠️{' '}
                 <strong className="text-rose-600 font-mono font-black">
                   {questions.reduce((s, q) => s + getCanonicalListeningErrorCodes(q).length, 0)}
                 </strong>{' '}
                 mã lỗi gắn kèm
               </span>
             </div>
-
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => handleResetForm(true)}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer"
+                className="dm-btn"
               >
                 Làm mới Form
               </button>
               <button
                 type="button"
                 onClick={handleSaveTest}
-                className="px-6 py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1.5 transition-all cursor-pointer"
+                className="dm-btn dm-btn-primary"
               >
                 <Save className="w-4 h-4" />
-                <span>{editingTestId ? '💾 Cập Nhật Đề Này' : '💾 Lưu Đề Vào Hệ Thống'}</span>
+                <span>{editingTestId ? 'Cập Nhật Đề Này' : 'Lưu Đề Vào Hệ Thống'}</span>
               </button>
             </div>
           </div>
         </div>
+        </div>
       )}
 
       {/* ================= TAB 2: DANH SÁCH ĐỀ ================= */}
-      {activeTab === 'list' && (
-        <div className="space-y-4">
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-[240px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={listSearch}
-                onChange={(e) => setListSearch(e.target.value)}
-                placeholder="🔍 Tìm theo tên đề nghe, chủ đề..."
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 font-medium"
-              />
+      {activeTab === 'list' && (() => {
+        const filteredTests = tests
+          .filter((t) => {
+            if (listSearch.trim()) {
+              const q = listSearch.toLowerCase();
+              const combined = `${t.name} ${t.topic || ''} ${t.lesson || ''}`.toLowerCase();
+              if (!combined.includes(q)) return false;
+            }
+            if (listFilterMode === 'full_test' && t.sectionMode !== 'full_test') return false;
+            if (listFilterMode === 'section' && t.sectionMode !== 'section') return false;
+            if (listFilterScore) {
+              const pct = t.total > 0 ? (t.correct / t.total) * 100 : 0;
+              if (listFilterScore === 'high' && pct < 75) return false;
+              if (listFilterScore === 'mid' && (pct < 50 || pct >= 75)) return false;
+              if (listFilterScore === 'low' && pct >= 50) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => {
+            if (listSortBy === 'date-asc') return a.date.localeCompare(b.date);
+            if (listSortBy === 'score-desc') return (b.correct / (b.total || 1)) - (a.correct / (a.total || 1));
+            if (listSortBy === 'score-asc') return (a.correct / (a.total || 1)) - (b.correct / (b.total || 1));
+            if (listSortBy === 'updated-desc') return (b.updatedAt || b.date).localeCompare(a.updatedAt || a.date);
+            return b.date.localeCompare(a.date);
+          });
+        const hasActiveListFilters = Boolean(listSearch.trim() || listFilterMode || listFilterScore);
+
+        return (
+          <div className="rd-list-page space-y-4">
+            <div className="rd-toolbar-card">
+              <div className="rd-toolbar-top">
+                <div className="rd-search-box">
+                  <Search className="w-4 h-4 rd-search-icon" />
+                  <input
+                    type="text"
+                    value={listSearch}
+                    onChange={(e) => setListSearch(e.target.value)}
+                    placeholder="Tìm theo tên đề, chủ đề, bài học..."
+                    className="rd-search-input"
+                  />
+                  {listSearch && (
+                    <button type="button" onClick={() => setListSearch('')} className="rd-search-clear" title="Xóa tìm kiếm">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="rd-toolbar-actions">
+                  <button
+                    type="button"
+                    onClick={() => { resetFormState(); setActiveTab('input'); }}
+                    className="rd-btn-merge"
+                    title="Thêm đề nghe mới"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Thêm Đề Nghe Mới</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="rd-filter-row rd-filter-row--4">
+                <select value={listFilterMode} onChange={(e) => setListFilterMode(e.target.value)} className="rd-filter-select">
+                  <option value="">-- Tất cả loại đề --</option>
+                  <option value="full_test">Chỉ đề 40 câu</option>
+                  <option value="section">Chỉ Part lẻ</option>
+                </select>
+                <select value={listFilterScore} onChange={(e) => setListFilterScore(e.target.value)} className="rd-filter-select">
+                  <option value="">-- Mức điểm --</option>
+                  <option value="high">Trên 75%</option>
+                  <option value="mid">50% – 75%</option>
+                  <option value="low">Dưới 50%</option>
+                </select>
+                <select value={listSortBy} onChange={(e) => setListSortBy(e.target.value)} className="rd-filter-select">
+                  <option value="date-desc">Mới nhất</option>
+                  <option value="date-asc">Cũ nhất</option>
+                  <option value="score-desc">Điểm cao nhất</option>
+                  <option value="score-asc">Điểm thấp nhất</option>
+                  <option value="updated-desc">Vừa cập nhật</option>
+                </select>
+                <div />
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                resetFormState();
-                setActiveTab('input');
-              }}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm flex items-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Thêm Đề Nghe Mới</span>
-            </button>
-          </div>
+            <div className="rd-list-meta">
+              <span>Hiển thị <strong>{filteredTests.length}</strong> / {tests.length} đề luyện tập</span>
+              {hasActiveListFilters && (
+                <button type="button" onClick={() => { setListSearch(''); setListFilterMode(''); setListFilterScore(''); }} className="rd-reset-filter">
+                  <RotateCcw className="w-3 h-3" /><span>Xóa bộ lọc</span>
+                </button>
+              )}
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {tests
-              .filter(
-                (t) =>
-                  !listSearch.trim() ||
-                  t.name.toLowerCase().includes(listSearch.toLowerCase()) ||
-                  (t.topic || '').toLowerCase().includes(listSearch.toLowerCase())
-              )
-              .map((t) => (
-                <div
-                  key={t.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs hover:shadow-md transition-all space-y-3.5 flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">
-                        {t.sectionMode === 'section' ? `Part ${t.sectionNumber || 1}` : 'Cả đề 40 câu'}
-                      </span>
-                      <span className="text-xs font-mono font-bold text-slate-400">{t.date}</span>
+            {filteredTests.length === 0 ? (
+              <div className="rd-empty-card">Không tìm thấy đề nào khớp bộ lọc.</div>
+            ) : (
+              <div className="rd-test-list">
+                {filteredTests.map((t) => {
+                  const pct = t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0;
+                  const isHigh = pct >= 75;
+                  const wrongCount = (t.questions || []).length;
+                  const toneClass = isHigh ? 'rd-test-card--high' : 'rd-test-card--mid';
+                  return (
+                    <div key={t.id} className={`rd-test-card ${toneClass}`}>
+                      <div className="rd-test-main">
+                        <div className="rd-test-info">
+                          <div className="rd-test-head">
+                            <h3 className="rd-test-title">{t.name}</h3>
+                            <span className={`rd-mode-pill ${t.sectionMode === 'section' ? 'rd-mode-pill--passage' : 'rd-mode-pill--full'}`}>
+                              {t.sectionMode === 'section' ? `Part ${t.sectionNumber || ''}` : 'Full Test 40Q'}
+                            </span>
+                          </div>
+                          <div className="rd-test-submeta">
+                            <span className="rd-meta-item"><Calendar className="w-3.5 h-3.5" /><span>{t.date}</span></span>
+                            {t.topic && <span className="rd-meta-item rd-meta-item--topic"><Tag className="w-3.5 h-3.5" /><span>{t.topic}</span></span>}
+                            <span className={`rd-meta-item ${wrongCount > 0 ? 'rd-meta-item--warn' : ''}`}><AlertCircle className="w-3.5 h-3.5" /><span>{wrongCount} câu sai đã ghi</span></span>
+                          </div>
+                        </div>
+
+                        <div className="rd-test-right">
+                          <div className="rd-score-box">
+                            <div className="rd-score-val">
+                              <span className="rd-score-num">{t.correct} / {t.total}</span>
+                              <span className="rd-score-pct">({pct}%)</span>
+                            </div>
+                            <span className="rd-band-pill">Band {t.bandScore}</span>
+                          </div>
+
+                          <div className="rd-test-actions">
+                            <button type="button" onClick={() => handleEditTestFromList(t)} className="rd-act-btn rd-act-btn--edit" title="Sửa đề này">
+                              <Edit className="w-3.5 h-3.5" /><span>Sửa</span>
+                            </button>
+                            <button type="button" onClick={() => handleDeleteTest(t.id)} className="rd-act-btn rd-act-btn--del" title="Xóa đề này">
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {t.lesson && (
+                        <div className="rd-test-lesson">
+                          <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
+                          <div><strong>Bài học:</strong> {t.lesson}</div>
+                        </div>
+                      )}
                     </div>
-
-                    <h3 className="text-sm font-extrabold text-slate-900 line-clamp-1">{t.name}</h3>
-
-                    <div className="flex items-center gap-3 text-xs pt-1">
-                      <span className="font-bold text-emerald-700 font-mono">
-                        Đúng: {t.correct}/{t.total}
-                      </span>
-                      <span className="font-extrabold text-amber-700 font-mono bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                        Band {t.bandScore}
-                      </span>
-                      <span className="text-slate-500">{t.questions?.length || 0} câu sai</span>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={() => handleEditTestFromList(t)}
-                      className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                      <span>Sửa & Phân Tích</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteTest(t.id)}
-                      className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
-                      title="Xóa đề"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ================= TAB 3: THƯ VIỆN CÂU SAI ================= */}
       {activeTab === 'library' && (

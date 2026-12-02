@@ -1703,9 +1703,13 @@ export default function App() {
             className="ui-view"
             data-view={
               skillMode === 'listening'
-                ? activeTab === 'input'
-                  ? 'r0'
-                  : `l-${activeTab}`
+                ? ({
+                    input: 'r0',
+                    list: 'r1',
+                    library: 'r2',
+                    flashcards: 'r4',
+                    review: 'r4',
+                  } as Record<string, string>)[activeTab] || `l-${activeTab}`
                 : ({ input: 'r0', list: 'r1', library: 'r2', review: 'r4', estimator: 'r6', roadmap: 'r7' } as Record<string, string>)[
                     activeTab
                   ] || activeTab
