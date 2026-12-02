@@ -24,9 +24,7 @@ const READING_TABS: Record<string, string> = {
   input: 'Sửa & Quét Đề',
   list: 'Danh Sách Đề',
   library: 'Thư Viện Câu Sai',
-  custom_errors: 'Mã Lỗi Riêng',
   review: 'Flashcard Ôn Tập',
-  community: 'Cộng Đồng & Tiến Độ',
   estimator: 'Ước Lượng Điểm',
   roadmap: 'Lộ Trình Nước Rút',
 };
@@ -39,8 +37,6 @@ const LISTENING_TABS: Record<string, string> = {
   roadmap: 'Lộ Trình Audio Lab',
   mindset: 'Luyện Tư Duy Nghe',
   flashcards: 'Flashcard Nghe',
-  custom_errors: 'Mã Lỗi Riêng',
-  community: 'Cộng Đồng & Tiến Độ',
 };
 
 export const HeaderCountdown: React.FC<Props> = ({

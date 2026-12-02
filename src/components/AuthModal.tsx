@@ -87,7 +87,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, dismissib
             {mode === 'signin' ? 'Đăng nhập vào AIELTS' : 'Tạo tài khoản AIELTS'}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Đồng bộ Cloud Firestore, lưu trữ mã lỗi độc quyền và kết nối cộng đồng RAG
+            Đồng bộ Cloud Firestore và lưu trữ tiến độ học tập của bạn
           </p>
         </div>
 

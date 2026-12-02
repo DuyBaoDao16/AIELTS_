@@ -282,9 +282,9 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
   });
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6 pb-12">
+    <div className="roadmap-layout max-w-5xl mx-auto space-y-5 pb-12">
       {/* Target & Countdown Banner */}
-      <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-blue-200 rounded-2xl p-6 shadow-xs">
+      <div className="roadmap-goal-frame ui-hero ui-hero--amber bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-blue-200 rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 mb-2">
@@ -302,7 +302,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
             </p>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-3.5 text-center shrink-0 shadow-2xs">
+          <div className="ui-stat ui-stat--target bg-white border border-slate-200 rounded-xl p-3.5 text-center shrink-0 shadow-2xs">
             <div className="text-[10px] text-slate-500 font-bold uppercase">
               Chỉ Tiêu Band {targetBand.toFixed(1)}+
             </div>
@@ -314,7 +314,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
         </div>
 
         {/* View Switcher Tabs */}
-        <div className="flex items-center gap-2 mt-5 border-t border-blue-100 pt-4">
+        <div className="ui-subtabs flex items-center gap-2 mt-5 border-t border-blue-100 pt-4">
           <button
             type="button"
             onClick={() => setActiveSubTab('mindset')}
@@ -325,7 +325,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
             }`}
           >
             <Sparkles className="w-4 h-4 text-amber-300" />
-            <span>⚡ Phòng Luyện Tư Duy Phản Xạ (Khắc chế bẫy)</span>
+            <span>Phòng Luyện Tư Duy Phản Xạ (Khắc chế bẫy)</span>
           </button>
 
           <button
@@ -338,7 +338,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
             }`}
           >
             <Calendar className="w-4 h-4" />
-            <span>📅 Kế Hoạch {totalWeeks} Tuần Chiến Lược</span>
+            <span>Kế Hoạch {totalWeeks} Tuần Chiến Lược</span>
           </button>
         </div>
       </div>
@@ -347,9 +347,9 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
       {/* SUBTAB 1: PHÒNG LUYỆN TƯ DUY PHẢN XẠ (MINDSET ARENA)     */}
       {/* ======================================================== */}
       {activeSubTab === 'mindset' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
+        <div className="roadmap-mindset-stack space-y-6 animate-in fade-in duration-200">
           {/* Top Weakness Radar based on user's mistakes */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+          <div className="roadmap-radar-frame bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
             <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-rose-600" />

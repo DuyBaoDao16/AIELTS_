@@ -116,7 +116,7 @@ export const BandEstimatorView: React.FC<Props> = ({ tests, profile }) => {
   return (
     <div className="max-w-6xl mx-auto space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-blue-200 rounded-2xl p-6 shadow-xs relative overflow-hidden">
+      <div className="ui-hero ui-hero--blue bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-blue-200 rounded-2xl p-6 shadow-xs relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 mb-3">
@@ -165,9 +165,9 @@ export const BandEstimatorView: React.FC<Props> = ({ tests, profile }) => {
       )}
 
       {/* Top 3 Core Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="ui-stat-grid grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Estimated Band */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+        <div className="ui-stat ui-stat--band bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-slate-500 font-bold mb-2">
             <span>BAND THỰC TẾ DỰ ĐOÁN</span>
             <Award className="w-4 h-4 text-amber-500" />
@@ -188,7 +188,7 @@ export const BandEstimatorView: React.FC<Props> = ({ tests, profile }) => {
         </div>
 
         {/* Stability Index */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+        <div className="ui-stat ui-stat--stability bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-slate-500 font-bold mb-2">
             <span>ĐỘ ỔN ĐỊNH ĐIỂM SỐ</span>
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
@@ -208,7 +208,7 @@ export const BandEstimatorView: React.FC<Props> = ({ tests, profile }) => {
         </div>
 
         {/* Gap to 8.0 */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
+        <div className="ui-stat ui-stat--gap bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs">
           <div className="flex items-center justify-between text-xs text-slate-500 font-bold mb-2">
             <span>KHOẢNG CÁCH TỚI {targetBand.toFixed(1)}</span>
             <TrendingUp className="w-4 h-4 text-blue-600" />

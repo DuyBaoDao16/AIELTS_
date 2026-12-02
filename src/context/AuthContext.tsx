@@ -15,30 +15,24 @@ import {
   setDoc,
   collection,
   onSnapshot,
-  addDoc,
-  deleteDoc,
-  serverTimestamp,
   writeBatch,
   query,
   where,
   limit,
 } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../firebase';
-import { UserProfile, CustomErrorDefinition } from '../types';
+import { UserProfile } from '../types';
 import { reportFirestoreError, sanitizeForFirestore } from '../utils/firestoreData';
 
 interface AuthContextType {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
-  customErrorCodes: CustomErrorDefinition[];
   signInWithGoogle: () => Promise<void>;
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   signUpWithEmail: (email: string, pass: string, name: string) => Promise<void>;
   logout: () => Promise<void>;
   updateProfileSettings: (settings: Partial<UserProfile>) => Promise<void>;
-  addCustomErrorCode: (data: Omit<CustomErrorDefinition, 'id'>) => Promise<void>;
-  deleteCustomErrorCode: (id: string) => Promise<void>;
   /** Import thủ công dữ liệu localStorage cũ vào đúng tài khoản đang đăng nhập. */
   importLegacyLocalData: () => Promise<{ reading: number; listening: number }>;
   /** Xóa các đề từng được import/migrate để dọn tài khoản bị dính dữ liệu cũ. */
@@ -146,7 +140,6 @@ async function clearImportedLegacyTestsForUser(uid: string): Promise<number> {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [customErrorCodes, setCustomErrorCodes] = useState<CustomErrorDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const unsubsRef = useRef<Array<() => void>>([]);
 
@@ -162,7 +155,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (!currentUser) {
         setProfile(null);
-        setCustomErrorCodes([]);
         setLoading(false);
         return;
       }
@@ -208,16 +200,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       );
       unsubsRef.current.push(unsubProfile);
-
-      const customCodesRef = collection(db, 'users', currentUser.uid, 'custom_error_codes');
-      const unsubCodes = onSnapshot(customCodesRef, (snapshot) => {
-        const list: CustomErrorDefinition[] = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as any),
-        }));
-        setCustomErrorCodes(list);
-      });
-      unsubsRef.current.push(unsubCodes);
     });
 
     return () => {
@@ -266,22 +248,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setProfile((prev) => (prev ? { ...prev, ...updated } : null));
   };
 
-  const addCustomErrorCode = async (data: Omit<CustomErrorDefinition, 'id'>) => {
-    if (!user) throw new Error('Vui lòng đăng nhập để thêm mã lỗi');
-    const colRef = collection(db, 'users', user.uid, 'custom_error_codes');
-    await addDoc(colRef,
-      sanitizeForFirestore({
-        ...data,
-        createdAt: serverTimestamp(),
-      })
-    );
-  };
-
-  const deleteCustomErrorCode = async (id: string) => {
-    if (!user) return;
-    await deleteDoc(doc(db, 'users', user.uid, 'custom_error_codes', id));
-  };
-
   const importLegacyLocalData = async () => {
     if (!user) throw new Error('Vui lòng đăng nhập trước khi import dữ liệu.');
     return importLegacyLocalDataForUser(user.uid, user.email);
@@ -298,14 +264,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         profile,
         loading,
-        customErrorCodes,
         signInWithGoogle,
         signInWithEmail,
         signUpWithEmail,
         logout,
         updateProfileSettings,
-        addCustomErrorCode,
-        deleteCustomErrorCode,
         importLegacyLocalData,
         clearImportedLegacyTests,
       }}

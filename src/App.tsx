@@ -23,8 +23,6 @@ import { BandEstimatorView } from './components/BandEstimatorView';
 import { RoadmapView } from './components/RoadmapView';
 import { ReviewFlashcardsView } from './components/ReviewFlashcardsView';
 import { ConfirmModal } from './components/ConfirmModal';
-import { CustomErrorCodeManager } from './components/CustomErrorCodeManager';
-import { CommunityInsightsView } from './components/CommunityInsightsView';
 import { compressImage } from './utils/imageCompressor';
 import { ListeningModule } from './components/listening/ListeningModule';
 import {
@@ -83,8 +81,6 @@ import {
   Headphones,
   List,
   Library,
-  Tags,
-  Users,
   Route,
   Cloud,
 } from 'lucide-react';
@@ -126,7 +122,7 @@ export default function App() {
 
   const [skillMode, setSkillMode] = useState<'reading' | 'listening'>('reading');
   const [activeTab, setActiveTab] = useState<
-    'input' | 'list' | 'library' | 'estimator' | 'roadmap' | 'review' | 'custom_errors' | 'community' | 'analytics' | 'mindset' | 'flashcards'
+    'input' | 'list' | 'library' | 'estimator' | 'roadmap' | 'review' | 'analytics' | 'mindset' | 'flashcards'
   >('input');
 
   // Form State
@@ -176,10 +172,13 @@ export default function App() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [activeImgModal, setActiveImgModal] = useState<string | null>(null);
 
-  const activePassageKey = `p${activeFullTestPassage}` as keyof ReadingPassageImagesBucket;
-  const displayedImages = testMode === 'full_test' ? passageImages[activePassageKey] : uploadedImages;
-  const totalFullTestImages = getTotalPassageImagesCount(passageImages);
-  const totalQueuedImages = testMode === 'full_test' ? totalFullTestImages : uploadedImages.length;
+  // One unified list for the scanner card, matching the design: all pasted images
+  // are shown together, while full-test images still live in passage buckets.
+  const displayedImages =
+    testMode === 'full_test'
+      ? [...passageImages.p1, ...passageImages.p2, ...passageImages.p3]
+      : uploadedImages;
+  const totalQueuedImages = displayedImages.length;
 
   // Draft auto-save and unsaved state
   const [hasUnsaved, setHasUnsaved] = useState(false);
@@ -500,14 +499,12 @@ export default function App() {
     showToast('Đã xóa bản nháp', 'warn');
   };
 
-  const appendImagesToActiveBucket = (addedImgs: string[], targetPassageOverride?: 1 | 2 | 3) => {
+  const appendImagesToActiveBucket = (addedImgs: string[]) => {
     if (addedImgs.length === 0) return;
     if (testMode === 'full_test') {
-      const targetPassage = targetPassageOverride ?? activeFullTestPassage;
-      const targetKey = `p${targetPassage}` as keyof ReadingPassageImagesBucket;
       setPassageImages((prev) => ({
         ...prev,
-        [targetKey]: [...prev[targetKey], ...addedImgs],
+        p1: [...prev.p1, ...addedImgs],
       }));
     } else {
       setUploadedImages((prev) => [...prev, ...addedImgs]);
@@ -519,7 +516,6 @@ export default function App() {
   const handleAddImageFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const fileArray = Array.from(files);
-    const targetPassageSnapshot = activeFullTestPassage;
     setIsCompressingImages(true);
     const addedImgs: string[] = [];
 
@@ -531,13 +527,8 @@ export default function App() {
         }
       }
       if (addedImgs.length > 0) {
-        appendImagesToActiveBucket(addedImgs, targetPassageSnapshot);
-        showToast(
-          testMode === 'full_test'
-            ? `Đã thêm ${addedImgs.length} ảnh vào Passage ${targetPassageSnapshot}.`
-            : `Đã thêm ${addedImgs.length} ảnh bài thi.`,
-          'success'
-        );
+        appendImagesToActiveBucket(addedImgs);
+        showToast(`Đã nạp và tối ưu hóa ${addedImgs.length} ảnh trong nháy mắt!`, 'success');
       }
     } catch (err: any) {
       showToast('Lỗi nén ảnh: ' + err.message, 'error');
@@ -551,7 +542,6 @@ export default function App() {
     const items = e.clipboardData?.items;
     if (!items) return;
     const filesToCompress: File[] = [];
-    const targetPassageSnapshot = activeFullTestPassage;
 
     for (let i = 0; i < items.length; i++) {
       if (items[i].type.startsWith('image/')) {
@@ -572,13 +562,8 @@ export default function App() {
         } catch {}
       }
       if (addedImgs.length > 0) {
-        appendImagesToActiveBucket(addedImgs, targetPassageSnapshot);
-        showToast(
-          testMode === 'full_test'
-            ? `Đã dán ${addedImgs.length} ảnh vào Passage ${targetPassageSnapshot}!`
-            : 'Đã dán ảnh thành công!',
-          'success'
-        );
+        appendImagesToActiveBucket(addedImgs);
+        showToast('Đã dán ảnh thành công!', 'success');
       }
     } finally {
       setIsCompressingImages(false);
@@ -1494,14 +1479,12 @@ export default function App() {
             label: 'Ôn tập',
             items: [
               { tab: 'library', label: 'Thư Viện Câu Sai', icon: Library, badge: readingWrongQuestions, danger: true },
-              { tab: 'custom_errors', label: 'Mã Lỗi Riêng', icon: Tags },
               { tab: 'review', label: 'Flashcard', icon: Layers },
             ],
           },
           {
             label: 'Cộng đồng và tiến độ',
             items: [
-              { tab: 'community', label: 'Cộng Đồng RAG', icon: Users },
               { tab: 'estimator', label: 'Ước Lượng Điểm', icon: Sparkles },
               { tab: 'roadmap', label: `Lộ Trình ${getTargetBand(profile).toFixed(1)}`, icon: Route },
             ],
@@ -1519,14 +1502,12 @@ export default function App() {
             label: 'Ôn tập',
             items: [
               { tab: 'library', label: 'Thư Viện Câu Sai', icon: Library, badge: listeningWrongQuestions, danger: true },
-              { tab: 'custom_errors', label: 'Mã Lỗi Riêng', icon: Tags },
               { tab: 'flashcards', label: 'Flashcard', icon: Layers },
             ],
           },
           {
             label: 'Cộng đồng và tiến độ',
             items: [
-              { tab: 'community', label: 'Cộng Đồng RAG', icon: Users },
               { tab: 'analytics', label: 'Thống Kê & Phân Tích', icon: Sparkles },
               { tab: 'roadmap', label: 'Lộ Trình Audio Lab', icon: Route },
             ],
@@ -1715,7 +1696,18 @@ export default function App() {
         />
 
         <div className="dash-stack">
-          <section className="ui-view" data-view={activeTab}>
+          <section
+            className="ui-view"
+            data-view={
+              skillMode === 'listening'
+                ? activeTab === 'input'
+                  ? 'r0'
+                  : `l-${activeTab}`
+                : ({ input: 'r0', list: 'r1', library: 'r2', review: 'r4', estimator: 'r6', roadmap: 'r7' } as Record<string, string>)[
+                    activeTab
+                  ] || activeTab
+            }
+          >
         {skillMode === 'listening' ? (
           <ListeningModule
             activeTab={activeTab as any}
@@ -2041,29 +2033,22 @@ export default function App() {
             {/* Integrated Multi-Image Upload & OCR Dropzone (Directly in-page!) */}
             <div className="ui-scanner-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2 flex-wrap">
-                    <ImageIcon className="w-5 h-5 text-blue-600 shrink-0" />
-                    <span>
-                      {testMode === 'full_test'
-                        ? `Ảnh Câu Sai — Passage ${activeFullTestPassage} (Q${
-                            activeFullTestPassage === 1 ? '1–13' : activeFullTestPassage === 2 ? '14–26' : '27–40'
-                          })`
-                        : 'Ảnh Đề Thi & Bài Làm'}
-                    </span>
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {testMode === 'full_test'
-                      ? 'Chọn Passage tương ứng để dán đúng ảnh. Hệ thống sẽ quét toàn bộ ảnh và tự phân loại theo số câu.'
-                      : 'Kéo thả hoặc nhấn Ctrl + V để dán nhiều ảnh cùng lúc.'}
-                  </p>
+                <div className="flex items-start gap-3">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 leading-snug">
+                      Dán &amp; Tải Tất Cả Ảnh Bài Làm / Đề Thi (Tự Động Nén Siêu Tốc)
+                    </h3>
+                    <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                      Hỗ trợ kéo thả hoặc nhấn{' '}
+                      <strong className="text-blue-700 font-mono">Ctrl + V</strong> dán nhiều ảnh cùng lúc. Ảnh được nén tự
+                      động để quét không bao giờ bị đơ!
+                    </p>
+                  </div>
                 </div>
 
-                <label className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1.5 cursor-pointer transition-colors">
+                <label className="dm-btn cursor-pointer">
                   <UploadCloud className="w-4 h-4" />
-                  <span>
-                    {testMode === 'full_test' ? `Chọn ảnh cho Passage ${activeFullTestPassage}` : 'Chọn nhiều ảnh từ máy'}
-                  </span>
+                  <span>Chọn nhiều ảnh từ máy</span>
                   <input
                     type="file"
                     multiple
@@ -2077,47 +2062,6 @@ export default function App() {
                 </label>
               </div>
 
-              {testMode === 'full_test' && (
-                <div className="flex items-center justify-between gap-2 flex-wrap bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[11px] font-bold text-slate-600">Khung ảnh đang mở:</span>
-                    {[1, 2, 3].map((pNum) => {
-                      const pKey = `p${pNum}` as keyof ReadingPassageImagesBucket;
-                      const count = passageImages[pKey].length;
-                      const isActive = activeFullTestPassage === pNum;
-                      return (
-                        <button
-                          key={pNum}
-                          type="button"
-                          onClick={() => setActiveFullTestPassage(pNum as 1 | 2 | 3)}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors duration-75 flex items-center gap-1.5 border cursor-pointer ${
-                            isActive
-                              ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                              : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                          }`}
-                        >
-                          <span>Passage {pNum}</span>
-                          <span
-                            className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-extrabold ${
-                              isActive
-                                ? 'bg-white/25 text-white'
-                                : count > 0
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-slate-100 text-slate-500'
-                            }`}
-                          >
-                            {count} ảnh
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <span className="text-[11px] font-mono font-bold text-blue-700">
-                    Tổng 3 Passage: {totalFullTestImages} ảnh
-                  </span>
-                </div>
-              )}
-
               {/* Big Dropzone */}
               <div
                 tabIndex={0}
@@ -2129,68 +2073,30 @@ export default function App() {
                 className="dm-drop"
                 title="Bấm vào đây rồi nhấn Ctrl+V để dán ảnh chụp màn hình"
               >
-                <ImageIcon className="w-8 h-8 text-blue-500 mb-2 stroke-[1.5]" />
-                <p className="text-xs sm:text-sm font-bold text-slate-800">
-                  {testMode === 'full_test' ? (
-                    <>
-                      Click vào đây rồi nhấn <span className="text-blue-600 font-mono font-black">Ctrl + V</span> để dán ảnh{' '}
-                      <span className="text-blue-700">Passage {activeFullTestPassage}</span>
-                    </>
-                  ) : (
-                    <>
-                      Click vào đây rồi nhấn <span className="text-blue-600 font-mono font-black">Ctrl + V</span> để dán ảnh đề / bài làm
-                    </>
-                  )}
+                <ImageIcon className="w-10 h-10 mb-3 stroke-[1.5]" />
+                <p className="text-sm sm:text-base font-bold max-w-md">
+                  Click vào đây rồi nhấn <span className="font-mono font-black">Ctrl + V</span> để dán ảnh đề / bài làm
                 </p>
-                <p className="text-[11px] text-slate-500 mt-1">
-                  {testMode === 'full_test'
-                    ? displayedImages.length === 0
-                      ? `Passage ${activeFullTestPassage} chưa có ảnh.`
-                      : `Đang lưu ${displayedImages.length} ảnh cho Passage ${activeFullTestPassage}.`
-                    : 'Hoặc kéo thả nhiều tệp ảnh vào đây'}
+                <p className="text-sm mt-1.5 leading-relaxed">
+                  Hoặc kéo thả nhiều file ảnh vào đây (AI sẽ tự động nén nhẹ &amp; giữ độ sắc nét tối đa)
                 </p>
               </div>
 
               {displayedImages.length > 0 && (
                 <div>
-                  <div className="flex items-center justify-between text-xs text-slate-600 mb-2 font-medium flex-wrap gap-2">
-                    <span>
-                      {testMode === 'full_test'
-                        ? `Đã nạp ${displayedImages.length} ảnh cho Passage ${activeFullTestPassage}:`
-                        : `Đã nạp ${displayedImages.length} ảnh bài thi:`}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (testMode === 'full_test') {
-                            setPassageImages((prev) => ({
-                              ...prev,
-                              [activePassageKey]: [],
-                            }));
-                          } else {
-                            setUploadedImages([]);
-                          }
-                          triggerAutoDraft();
-                        }}
-                        className="text-rose-600 hover:underline font-semibold cursor-pointer"
-                      >
-                        {testMode === 'full_test' ? `Xóa ảnh Passage ${activeFullTestPassage}` : 'Xóa tất cả ảnh'}
-                      </button>
-                      {testMode === 'full_test' && totalFullTestImages > displayedImages.length && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPassageImages({ p1: [], p2: [], p3: [] });
-                            setUploadedImages([]);
-                            triggerAutoDraft();
-                          }}
-                          className="text-slate-500 hover:text-rose-600 hover:underline font-semibold cursor-pointer"
-                        >
-                          Xóa cả 3 Passage ({totalFullTestImages})
-                        </button>
-                      )}
-                    </div>
+                  <div className="flex items-center justify-between text-xs text-slate-600 mb-2 font-medium">
+                    <span>Đã nạp {displayedImages.length} ảnh bài thi:</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPassageImages({ p1: [], p2: [], p3: [] });
+                        setUploadedImages([]);
+                        triggerAutoDraft();
+                      }}
+                      className="text-rose-600 hover:underline font-semibold cursor-pointer"
+                    >
+                      Xóa tất cả ảnh
+                    </button>
                   </div>
 
                   <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
@@ -2213,10 +2119,18 @@ export default function App() {
                             type="button"
                             onClick={() => {
                               if (testMode === 'full_test') {
-                                setPassageImages((prev) => ({
-                                  ...prev,
-                                  [activePassageKey]: prev[activePassageKey].filter((_, idx) => idx !== i),
-                                }));
+                                let removeAt = i;
+                                setPassageImages((prev) => {
+                                  const next = { ...prev };
+                                  for (const key of ['p1', 'p2', 'p3'] as const) {
+                                    if (removeAt < next[key].length) {
+                                      next[key] = next[key].filter((_, idx) => idx !== removeAt);
+                                      break;
+                                    }
+                                    removeAt -= next[key].length;
+                                  }
+                                  return next;
+                                });
                               } else {
                                 setUploadedImages((prev) => prev.filter((_, idx) => idx !== i));
                               }
@@ -2257,9 +2171,8 @@ export default function App() {
                     <>
                       <Sparkles className="w-5 h-5 text-amber-300" />
                       <span>
-                        {testMode === 'full_test'
-                          ? `Quét & Phân tích đề thi (${totalQueuedImages} ảnh · P1:${passageImages.p1.length} P2:${passageImages.p2.length} P3:${passageImages.p3.length})`
-                          : `Quét & Phân tích (${totalQueuedImages} ảnh)`}
+                        BẮT ĐẦU QUÉT &amp; PHÂN TÍCH TOÀN BỘ ĐỀ ({totalQueuedImages} Ảnh +{' '}
+                        {testMode === 'full_test' ? '3 Passage' : '1 Passage'})
                       </span>
                     </>
                   )}
@@ -2682,9 +2595,6 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'custom_errors' && <CustomErrorCodeManager />}
-        {activeTab === 'community' && <CommunityInsightsView />}
-
         {/* ==================== TAB LIST ==================== */}
         {activeTab === 'list' && (
           <div className="space-y-4">
@@ -2882,9 +2792,6 @@ export default function App() {
             )}
           </div>
         )}
-
-        {activeTab === 'custom_errors' && <CustomErrorCodeManager />}
-        {activeTab === 'community' && <CommunityInsightsView />}
 
         {/* ==================== TAB LIBRARY ==================== */}
         {activeTab === 'library' && (

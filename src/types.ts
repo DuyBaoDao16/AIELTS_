@@ -21,35 +21,6 @@ export interface UserProfile {
   updatedAt: string;
 }
 
-/** Mã lỗi do chính người dùng định nghĩa (/users/{uid}/custom_error_codes). */
-export interface CustomErrorDefinition {
-  id: string;
-  code: string;
-  name: string;
-  desc?: string;
-  group?: ErrorGroup;
-  isSubjective?: boolean;
-  color?: string;
-  skill?: SkillId;
-  createdAt?: string;
-}
-
-/** Bài chia sẻ kinh nghiệm trên community_insights (dùng chung, có authorId để phân quyền). */
-export interface CommunityInsightPost {
-  id: string;
-  authorId: string;
-  authorName: string;
-  title: string;
-  content: string;
-  tags?: string[];
-  questionType?: string;
-  targetErrorCode?: string;
-  upvotes: number;
-  upvotedBy?: string[];
-  isVerified?: boolean;
-  createdAt: string;
-}
-
 export interface ErrorTypeDefinition {
   code: string;
   name: string;
