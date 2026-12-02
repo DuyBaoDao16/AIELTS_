@@ -6,6 +6,11 @@ import {
   Edit3,
   ChevronDown,
   ChevronUp,
+  Target,
+  Calendar,
+  X,
+  RotateCcw,
+  ChevronsUpDown,
 } from 'lucide-react';
 import { FormattedProse } from './FormattedProse';
 
@@ -69,32 +74,65 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
   });
 
   // Gom câu sai theo tên đề để dễ nhìn và ôn theo từng đề.
-  const grouped = filtered.reduce<Array<{ name: string; items: typeof filtered }>>((groups, item) => {
+  const grouped = filtered.reduce<
+    Array<{
+      name: string;
+      date: string;
+      mode?: string;
+      passageNumber?: number;
+      items: typeof filtered;
+    }>
+  >((groups, item) => {
     const name = item.parentTest.name || 'Không tên';
     const existing = groups.find((group) => group.name === name);
     if (existing) {
       existing.items.push(item);
     } else {
-      groups.push({ name, items: [item] });
+      groups.push({
+        name,
+        date: item.parentTest.date,
+        mode: item.parentTest.mode,
+        passageNumber: item.parentTest.passageNumber,
+        items: [item],
+      });
     }
     return groups;
   }, []);
 
+  const hasActiveFilters = Boolean(searchTerm.trim() || filterType || filterError || filterTime);
+  const allGroupsExpanded = grouped.length > 0 && grouped.every((g) => expandedGroups.has(g.name));
+
+  const toggleAllGroups = () => {
+    if (allGroupsExpanded) {
+      setExpandedGroups(new Set());
+    } else {
+      setExpandedGroups(new Set(grouped.map((g) => g.name)));
+    }
+  };
+
   return (
-    <div className="max-w-6xl mx-auto space-y-5 pb-12">
+    <div className="rd-lib-page max-w-6xl mx-auto space-y-4 pb-12">
       {/* Search & Filters */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs space-y-3">
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="🔍 Tìm theo nội dung câu hỏi, từ khóa, phân tích tư duy, bài học, tên đề..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 font-medium"
-            />
-          </div>
+      <div className="rd-toolbar-card">
+        <div className="rd-search-box">
+          <Search className="w-4 h-4 rd-search-icon" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Tìm theo nội dung câu hỏi, từ khóa, phân tích tư duy, bài học, tên đề..."
+            className="rd-search-input"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => setSearchTerm('')}
+              className="rd-search-clear"
+              title="Xóa tìm kiếm"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         {/* Thống kê lỗi riêng của tài khoản này */}
@@ -110,28 +148,38 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
             .slice(0, 3);
           if (top.length === 0) return null;
           return (
-            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-              <span className="font-bold text-slate-600 mr-1">🎯 Bẫy bạn hay mắc:</span>
+            <div className="rd-trap-row">
+              <span className="rd-trap-label">
+                <Target className="w-3.5 h-3.5" />
+                <span>Bẫy bạn hay mắc:</span>
+              </span>
               {top.map(([code, count]) => {
                 const def = getErrorTypeMeta(code);
+                const isSelected = filterError === code;
                 return (
-                  <span
+                  <button
                     key={code}
-                    className="px-2 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold"
+                    type="button"
+                    onClick={() => setFilterError(isSelected ? '' : code)}
+                    className={`rd-trap-chip ${isSelected ? 'is-active' : ''}`}
+                    title={isSelected ? 'Bấm để bỏ lọc mã lỗi này' : `Lọc câu sai mã ${code}`}
                   >
-                    {code} · {def.name} ({count})
-                  </span>
+                    <span className="font-mono font-bold">{code}</span>
+                    <span>·</span>
+                    <span>{def.name}</span>
+                    <span className="rd-trap-count">{count}</span>
+                  </button>
                 );
               })}
             </div>
           );
         })()}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="rd-filter-row rd-filter-row--3">
           <select
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
-            className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl p-2.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
+            className="rd-filter-select"
           >
             <option value="">-- Tất cả dạng câu hỏi --</option>
             {QUESTION_TYPES.map((qt) => (
@@ -144,7 +192,7 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
           <select
             value={filterError}
             onChange={(e) => setFilterError(e.target.value)}
-            className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl p-2.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
+            className="rd-filter-select"
           >
             <option value="">-- Tất cả mã lỗi (Taxonomy v8.0) --</option>
             {ERROR_GROUPS.map((grp) => (
@@ -161,7 +209,7 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
           <select
             value={filterTime}
             onChange={(e) => setFilterTime(e.target.value)}
-            className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl p-2.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
+            className="rd-filter-select"
           >
             <option value="">-- Mọi thời gian --</option>
             <option value="7">7 ngày qua</option>
@@ -171,171 +219,235 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+      <div className="rd-list-meta">
         <span>
-          Tìm thấy <strong className="text-slate-900 font-mono font-bold">{filtered.length}</strong> câu sai trong thư viện
+          Tìm thấy <strong>{filtered.length}</strong> câu sai trong thư viện
+          {grouped.length > 0 && (
+            <> · thuộc <strong>{grouped.length}</strong> đề</>
+          )}
         </span>
+
+        <div className="flex items-center gap-2">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchTerm('');
+                setFilterType('');
+                setFilterError('');
+                setFilterTime('');
+              }}
+              className="rd-reset-filter"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Xóa bộ lọc</span>
+            </button>
+          )}
+          {grouped.length > 0 && (
+            <button
+              type="button"
+              onClick={toggleAllGroups}
+              className="rd-expand-all-btn"
+            >
+              <ChevronsUpDown className="w-3.5 h-3.5" />
+              <span>{allGroupsExpanded ? 'Thu gọn tất cả' : 'Mở rộng tất cả'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Questions List */}
       {filtered.length === 0 ? (
-        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 text-sm">
+        <div className="rd-empty-card">
           Không tìm thấy câu sai nào khớp với bộ lọc tìm kiếm.
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="rd-lib-groups">
           {grouped.map((group) => {
             const isGroupExpanded = expandedGroups.has(group.name);
             return (
-            <div key={group.name} className="space-y-3.5">
-              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 shadow-2xs flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="text-sm font-extrabold text-slate-900">{group.name}</h3>
-                  <span className="text-[11px] font-bold text-slate-500 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
-                    {group.items.length} câu sai
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.name)}
-                  className="px-3 py-1.5 text-xs font-bold rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1.5 cursor-pointer"
-                  aria-expanded={isGroupExpanded}
-                >
-                  {isGroupExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                  <span>{isGroupExpanded ? 'Ẩn câu sai' : 'Hiện câu sai'}</span>
-                </button>
-              </div>
-              {isGroupExpanded && group.items.map((q) => {
-            const errorKeys = Object.keys(q.errors || {});
-            const hasDetails = Boolean(q.analysis || q.debateSummary || q.lesson);
-            const isExpanded = expandedIds.has(q.id);
-            return (
               <div
-                key={q.id}
-                className="bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-4 transition-all shadow-2xs"
+                key={group.name}
+                className={`rd-lib-group ${isGroupExpanded ? 'is-expanded' : ''}`}
               >
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono font-bold text-sm text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
-                      Câu <strong className="font-black text-blue-900">{q.num}</strong>
-                    </span>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                      {q.type}
-                    </span>
-                    <span className="text-xs text-slate-500">
-                      Từ: <strong className="text-slate-800">{q.parentTest.name}</strong> ({q.parentTest.date})
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 self-end sm:self-auto flex-wrap justify-end">
-                    {hasDetails && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleExpanded(q.id);
-                        }}
-                        className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1 cursor-pointer"
-                        aria-expanded={isExpanded}
-                      >
-                        {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-                        <span>{isExpanded ? 'Thu gọn' : 'Xem chi tiết'}</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onEditTest(q.parentTest.id);
-                      }}
-                      className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 flex items-center gap-1 cursor-pointer"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span>Sửa Đề</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteQuestion(q.parentTest.id, q.id);
-                      }}
-                      className="p-1 rounded-lg text-rose-500 hover:bg-rose-50 cursor-pointer transition-colors"
-                      title="Xóa câu này khỏi đề"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Error Tags */}
-                <div className="flex flex-wrap gap-1.5 mb-2.5">
-                  {errorKeys.map((code) => {
-                    const eDef = getErrorTypeMeta(code);
-                    return (
+                <div
+                  className="rd-lib-group-head"
+                  onClick={() => toggleGroup(group.name)}
+                >
+                  <div className="rd-lib-group-left">
+                    <div className="rd-lib-group-title-row">
+                      <h3 className="rd-lib-group-title">{group.name}</h3>
                       <span
-                        key={code}
-                        title={eDef.desc}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200"
+                        className={`rd-mode-pill ${
+                          group.mode === 'passage' ? 'rd-mode-pill--passage' : 'rd-mode-pill--full'
+                        }`}
                       >
-                        <span className="font-mono">{code}</span>
-                        <span>·</span>
-                        <span>{eDef.name}</span>
+                        {group.mode === 'passage' ? `Passage ${group.passageNumber || ''}` : 'Full Test 40Q'}
                       </span>
-                    );
-                  })}
-                  {q.customErrorNote && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-purple-50 text-purple-700 border border-purple-200">
-                      <span>Lỗi riêng: {q.customErrorNote}</span>
-                    </span>
-                  )}
+                      <span className="rd-wrong-count-pill">
+                        {group.items.length} câu sai
+                      </span>
+                    </div>
+                    {group.date && (
+                      <div className="rd-lib-group-sub">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span>{group.date}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleGroup(group.name);
+                    }}
+                    className={`rd-lib-toggle-btn ${isGroupExpanded ? 'is-open' : ''}`}
+                    aria-expanded={isGroupExpanded}
+                  >
+                    {isGroupExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    <span>{isGroupExpanded ? 'Ẩn câu sai' : 'Hiện câu sai'}</span>
+                  </button>
                 </div>
 
-                {/* Question & Answer Details */}
-                {q.qText && (
-                  <div className="text-xs text-slate-800 mb-2 font-medium">
-                    <strong className="text-slate-500">Câu hỏi:</strong> {q.qText}
-                  </div>
-                )}
+                {isGroupExpanded && (
+                  <div className="rd-lib-group-body">
+                    {group.items.map((q) => {
+                      const errorKeys = Object.keys(q.errors || {});
+                      const hasDetails = Boolean(q.analysis || q.debateSummary || q.lesson);
+                      const isExpanded = expandedIds.has(q.id);
+                      return (
+                        <div
+                          key={q.id}
+                          className="rd-lib-qcard"
+                        >
+                          {/* Header */}
+                          <div className="rd-lib-qcard-head">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="rd-qnum-pill">
+                                Câu <strong>{q.num}</strong>
+                              </span>
+                              <span className="rd-qtype-pill">
+                                {q.type}
+                              </span>
+                              <span className="text-xs text-slate-500">
+                                {q.parentTest.date}
+                              </span>
+                            </div>
 
-                {(q.userAns || q.correctAns) && (
-                  <div className="p-2 rounded-lg bg-slate-50 border border-slate-200 text-xs flex items-center gap-3 mb-2 flex-wrap font-mono">
-                    <span className="text-rose-600 font-bold">❌ Bạn chọn: {q.userAns || 'Chưa rõ'}</span>
-                    <span className="text-slate-300">|</span>
-                    <span className="text-emerald-700 font-bold">✅ Đáp án đúng: {q.correctAns || 'Chưa rõ'}</span>
-                  </div>
-                )}
+                            <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                              {hasDetails && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExpanded(q.id);
+                                  }}
+                                  className="rd-act-btn rd-act-btn--dup"
+                                  aria-expanded={isExpanded}
+                                >
+                                  {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                                  <span>{isExpanded ? 'Thu gọn' : 'Xem chi tiết'}</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onEditTest(q.parentTest.id);
+                                }}
+                                className="rd-act-btn rd-act-btn--edit"
+                              >
+                                <Edit3 className="w-3.5 h-3.5" />
+                                <span>Sửa Đề</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDeleteQuestion(q.parentTest.id, q.id);
+                                }}
+                                className="rd-act-btn rd-act-btn--del"
+                                title="Xóa câu này khỏi đề"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
 
-                {/* Analysis & Lesson */}
-                {isExpanded && (
-                  <>
-                {q.analysis && (
-                  <div className="bg-slate-50/80 p-3.5 rounded-lg border border-slate-200 mb-2.5 space-y-1">
-                    <strong className="text-blue-700 block text-[13px]">🔍 Phân tích chi tiết:</strong>
-                    <FormattedProse text={q.analysis} className="text-[13.5px] text-slate-700" />
-                  </div>
-                )}
+                          {/* Error Tags */}
+                          {(errorKeys.length > 0 || q.customErrorNote) && (
+                            <div className="flex flex-wrap gap-1.5 mb-2.5">
+                              {errorKeys.map((code) => {
+                                const eDef = getErrorTypeMeta(code);
+                                return (
+                                  <span
+                                    key={code}
+                                    title={eDef.desc}
+                                    className="library-error-tag inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200"
+                                  >
+                                    <span className="font-mono">{code}</span>
+                                    <span>·</span>
+                                    <span>{eDef.name}</span>
+                                  </span>
+                                );
+                              })}
+                              {q.customErrorNote && (
+                                <span className="library-custom-error-tag inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">
+                                  <span>Lỗi riêng: {q.customErrorNote}</span>
+                                </span>
+                              )}
+                            </div>
+                          )}
 
-                {q.debateSummary && (
-                  <div className="text-[13.5px] text-indigo-950 bg-indigo-50/70 p-3.5 rounded-lg border border-indigo-200 mb-2.5 space-y-1.5 leading-relaxed">
-                    <strong className="text-indigo-800 block text-[13px]">💬 Tóm tắt tranh luận đã lưu:</strong>
-                    <div><strong>Phản biện:</strong> {q.debateSummary.userArguments}</div>
-                    <div><strong>Chốt hạ:</strong> {q.debateSummary.finalClarification}</div>
-                    <div><strong>Bài học:</strong> {q.debateSummary.coreTakeaway}</div>
-                  </div>
-                )}
+                          {/* Question & Answer Details */}
+                          {q.qText && (
+                            <div className="text-[13.5px] text-slate-800 mb-2.5 font-medium leading-relaxed">
+                              <strong className="text-slate-500 font-semibold mr-1">Câu hỏi:</strong>
+                              <span>{q.qText}</span>
+                            </div>
+                          )}
 
-                {q.lesson && (
-                  <div className="text-[13.5px] text-amber-900 bg-amber-50 p-3 rounded-lg border border-amber-200 leading-relaxed font-medium">
-                    <strong>💡 Bài học phản xạ:</strong> {q.lesson}
+                          {(q.userAns || q.correctAns) && (
+                            <div className="rd-lib-ans-strip">
+                              <span className="text-rose-600 font-bold">❌ Bạn chọn: {q.userAns || 'Chưa rõ'}</span>
+                              <span className="text-slate-300">|</span>
+                              <span className="text-emerald-700 font-bold">✅ Đáp án đúng: {q.correctAns || 'Chưa rõ'}</span>
+                            </div>
+                          )}
+
+                          {/* Analysis & Lesson */}
+                          {isExpanded && (
+                            <div className="mt-3 space-y-2.5">
+                              {q.analysis && (
+                                <div className="bg-slate-50/80 p-3.5 rounded-lg border border-slate-200 space-y-1">
+                                  <strong className="text-blue-700 block text-[13px]">🔍 Phân tích chi tiết:</strong>
+                                  <FormattedProse text={q.analysis} className="text-[13.5px] text-slate-700" />
+                                </div>
+                              )}
+
+                              {q.debateSummary && (
+                                <div className="text-[13.5px] text-indigo-950 bg-indigo-50/70 p-3.5 rounded-lg border border-indigo-200 space-y-1.5 leading-relaxed">
+                                  <strong className="text-indigo-800 block text-[13px]">💬 Tóm tắt tranh luận đã lưu:</strong>
+                                  <div><strong>Phản biện:</strong> {q.debateSummary.userArguments}</div>
+                                  <div><strong>Chốt hạ:</strong> {q.debateSummary.finalClarification}</div>
+                                  <div><strong>Bài học:</strong> {q.debateSummary.coreTakeaway}</div>
+                                </div>
+                              )}
+
+                              {q.lesson && (
+                                <div className="text-[13.5px] text-amber-900 bg-amber-50 p-3 rounded-lg border border-amber-200 leading-relaxed font-medium">
+                                  <strong>💡 Bài học phản xạ:</strong> {q.lesson}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                )}
-                  </>
                 )}
               </div>
-            );
-              })}
-            </div>
             );
           })}
         </div>

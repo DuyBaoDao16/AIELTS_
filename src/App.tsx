@@ -83,6 +83,9 @@ import {
   Library,
   Route,
   Cloud,
+  Calendar,
+  Tag,
+  Lightbulb,
 } from 'lucide-react';
 
 export default function App() {
@@ -143,17 +146,17 @@ export default function App() {
   const [isDraftFlag, setIsDraftFlag] = useState(false);
   const [currentQuestions, setCurrentQuestions] = useState<IELTSQuestion[]>([]);
   const [inputSubView, setInputSubView] = useState<'setup' | 'review'>('setup');
-  const [collapsedQuestionIds, setCollapsedQuestionIds] = useState<Set<string>>(new Set());
-  const allQuestionsCollapsed = currentQuestions.length > 0 && currentQuestions.every((q) => collapsedQuestionIds.has(q.id));
+  const [expandedQuestionIds, setExpandedQuestionIds] = useState<Set<string>>(new Set());
+  const allQuestionsCollapsed = currentQuestions.length > 0 && currentQuestions.every((q) => !expandedQuestionIds.has(q.id));
   const toggleQuestionCollapse = (id: string) => {
-    setCollapsedQuestionIds((prev) => {
+    setExpandedQuestionIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
   };
-  const collapseAllQuestions = () => setCollapsedQuestionIds(new Set(currentQuestions.map((q) => q.id)));
-  const expandAllQuestions = () => setCollapsedQuestionIds(new Set());
+  const collapseAllQuestions = () => setExpandedQuestionIds(new Set());
+  const expandAllQuestions = () => setExpandedQuestionIds(new Set(currentQuestions.map((q) => q.id)));
 
   // Multi-image list: per-passage buckets in full_test mode + flat list in single-passage mode
   const [activeFullTestPassage, setActiveFullTestPassage] = useState<1 | 2 | 3>(1);
@@ -2178,16 +2181,17 @@ export default function App() {
                   )}
                 </button>
 
-                {currentQuestions.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setInputSubView('review')}
-                    className="mt-3 w-full py-2.5 px-5 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-2xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <Sparkles className="w-4 h-4 text-amber-300" />
-                    <span>Mở giao diện chia đôi để sửa từng câu ({currentQuestions.length})</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => currentQuestions.length > 0 && setInputSubView('review')}
+                  className="sp-open-btn"
+                  disabled={currentQuestions.length === 0}
+                  style={currentQuestions.length === 0 ? { background: '#6b7280', opacity: 0.85, cursor: 'default', boxShadow: 'none' } : undefined}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sp-ic" style={{ width: 18, height: 18 }} aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+                  <span>Mở giao diện Sửa Đề Chia Đôi</span>
+                  <span className="sp-open-n">{currentQuestions.length} câu đã phân tích</span>
+                </button>
               </div>
 
               {/* Live Multi-Step Animated Progress Bar */}
@@ -2371,10 +2375,11 @@ export default function App() {
               <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-amber-700 border border-amber-200 shadow-2xs">4. Bài học vàng 8.0</span>
             </div>
 
-            {/* Questions Container with Passage Separation for Full Test */}
-            <div id="questions-section" className="space-y-4 scroll-mt-6">
-              <div className="flex items-center justify-between gap-3 flex-wrap px-1">
-                <div className="flex items-center gap-2">
+            {/* Questions + Step 5 side-by-side */}
+            <div className="ui-step5-anchor -mt-1">
+              <div id="questions-section" className="space-y-4 scroll-mt-6 ui-step5-main">
+              <div className="flex items-center justify-between gap-3 flex-wrap px-1 w-full">
+                <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
                   <span className="text-base font-extrabold text-slate-900">
                     🔍 Các Câu Sai Đã Phân Tích ({currentQuestions.length})
                   </span>
@@ -2391,17 +2396,24 @@ export default function App() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
-                  {currentQuestions.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setInputSubView('review')}
-                      className="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-white shadow-2xs flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Mở giao diện chia đôi ({currentQuestions.length} câu)</span>
-                    </button>
-                  )}
+                <div className="flex items-center gap-2 flex-wrap justify-end">
+                  <button
+                    type="button"
+                    onClick={() => currentQuestions.length > 0 && setInputSubView('review')}
+                    className="sp-open-btn"
+                    disabled={currentQuestions.length === 0}
+                    style={{
+                      marginTop: 0,
+                      width: 'auto',
+                      padding: '10px 16px',
+                      fontSize: 13,
+                      ...(currentQuestions.length === 0 ? { background: '#6b7280', opacity: 0.85, cursor: 'default', boxShadow: 'none' } : {}),
+                    }}
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sp-ic" style={{ width: 16, height: 16 }} aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+                    <span>Mở giao diện Sửa Đề Chia Đôi</span>
+                    <span className="sp-open-n">{currentQuestions.length} câu đã phân tích</span>
+                  </button>
                   {clipboardQuestion && (
                     <button
                       type="button"
@@ -2513,146 +2525,172 @@ export default function App() {
                           </span>
                         </div>
 
-                        {pQuestions.map((q) => {
-                          const originalIdx = currentQuestions.findIndex((item) => item.id === q.id);
-                          return (
-                            <QuestionFourStepCard
-                              key={q.id}
-                              question={q}
-                              index={originalIdx}
-                              totalQuestions={currentQuestions.length}
-                              onUpdate={handleUpdateQuestion}
-                              onDelete={handleDeleteQuestion}
-                              onMove={handleMoveQuestion}
-                              onCopy={handleCopyQuestion}
-                              passageText={testMode === 'full_test' ? (passages[`p${q.passageRef || 1}` as keyof typeof passages] || passageText) : passageText}
-                              testName={testName}
-                              isAutoEnriching={enrichingQuestionIds.includes(q.id)}
-                              isCollapsed={collapsedQuestionIds.has(q.id)}
-                              onToggleCollapse={() => toggleQuestionCollapse(q.id)}
-                            />
-                          );
-                        })}
+                        <div className="grid grid-cols-1 gap-4 items-start">
+                          {pQuestions.map((q) => {
+                            const originalIdx = currentQuestions.findIndex((item) => item.id === q.id);
+                            return (
+                              <QuestionFourStepCard
+                                key={q.id}
+                                question={q}
+                                index={originalIdx}
+                                totalQuestions={currentQuestions.length}
+                                onUpdate={handleUpdateQuestion}
+                                onDelete={handleDeleteQuestion}
+                                onMove={handleMoveQuestion}
+                                onCopy={handleCopyQuestion}
+                                passageText={testMode === 'full_test' ? (passages[`p${q.passageRef || 1}` as keyof typeof passages] || passageText) : passageText}
+                                testName={testName}
+                                isAutoEnriching={enrichingQuestionIds.includes(q.id)}
+                                isCollapsed={!expandedQuestionIds.has(q.id)}
+                                onToggleCollapse={() => toggleQuestionCollapse(q.id)}
+                              />
+                            );
+                          })}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               ) : (
                 // Filtered or Single Passage mode
-                currentQuestions
-                  .filter((q) => {
-                    if (testMode !== 'full_test' || questionPassageFilter === 'all') return true;
-                    const pref = q.passageRef || (parseInt(q.num) <= 13 ? 1 : parseInt(q.num) <= 26 ? 2 : 3);
-                    return pref === questionPassageFilter;
-                  })
-                  .map((q) => {
-                    const originalIdx = currentQuestions.findIndex((item) => item.id === q.id);
-                    return (
-                      <QuestionFourStepCard
-                        key={q.id}
-                        question={q}
-                        index={originalIdx}
-                        totalQuestions={currentQuestions.length}
-                        onUpdate={handleUpdateQuestion}
-                        onDelete={handleDeleteQuestion}
-                        onMove={handleMoveQuestion}
-                        onCopy={handleCopyQuestion}
-                        passageText={testMode === 'full_test' ? (passages[`p${q.passageRef || 1}` as keyof typeof passages] || passageText) : passageText}
-                        testName={testName}
-                        isAutoEnriching={enrichingQuestionIds.includes(q.id)}
-                        isCollapsed={collapsedQuestionIds.has(q.id)}
-                        onToggleCollapse={() => toggleQuestionCollapse(q.id)}
-                      />
-                    );
-                  })
+                <div className="grid grid-cols-1 gap-4 items-start">
+                  {currentQuestions
+                    .filter((q) => {
+                      if (testMode !== 'full_test' || questionPassageFilter === 'all') return true;
+                      const pref = q.passageRef || (parseInt(q.num) <= 13 ? 1 : parseInt(q.num) <= 26 ? 2 : 3);
+                      return pref === questionPassageFilter;
+                    })
+                    .map((q) => {
+                      const originalIdx = currentQuestions.findIndex((item) => item.id === q.id);
+                      return (
+                        <QuestionFourStepCard
+                          key={q.id}
+                          question={q}
+                          index={originalIdx}
+                          totalQuestions={currentQuestions.length}
+                          onUpdate={handleUpdateQuestion}
+                          onDelete={handleDeleteQuestion}
+                          onMove={handleMoveQuestion}
+                          onCopy={handleCopyQuestion}
+                          passageText={testMode === 'full_test' ? (passages[`p${q.passageRef || 1}` as keyof typeof passages] || passageText) : passageText}
+                          testName={testName}
+                          isAutoEnriching={enrichingQuestionIds.includes(q.id)}
+                          isCollapsed={!expandedQuestionIds.has(q.id)}
+                          onToggleCollapse={() => toggleQuestionCollapse(q.id)}
+                        />
+                      );
+                    })}
+                </div>
               )}
+
+
             </div>
 
-            {/* Bottom Actions Bar */}
-            <div className="ui-actions-card bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3 shadow-2xs">
-              <div className="flex items-center gap-4 text-sm font-semibold text-slate-700">
-                <span>
-                  <strong className="text-blue-700 font-mono font-black">{currentQuestions.length}</strong> câu sai
-                </span>
-                <span>
-                  <strong className="text-rose-600 font-mono font-black">
-                    {currentQuestions.reduce((sum, q) => sum + Object.values(q.errors || {}).reduce((a, b) => a + b, 0), 0)}
-                  </strong>{' '}
-                  mã lỗi gắn kèm
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <button type="button" onClick={() => handleResetForm(true)} className="dm-btn">
-                  Làm mới Form
-                </button>
-                <button type="button" onClick={handleSaveTest} className="dm-btn dm-btn-primary">
-                  <Save className="w-4 h-4" />
-                  <span>{editingTestId ? 'Cập Nhật Đề Này' : 'Lưu Đề Vào Hệ Thống'}</span>
-                </button>
+              <div className="ui-actions-card ui-actions-card--step5 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">
+                <div className="flex items-center gap-4 text-sm font-semibold text-slate-700 flex-wrap">
+                  <span>
+                    <strong className="text-blue-700 font-mono font-black">{currentQuestions.length}</strong> câu sai
+                  </span>
+                  <span>
+                    <strong className="text-rose-600 font-mono font-black">
+                      {currentQuestions.reduce((sum, q) => sum + Object.values(q.errors || {}).reduce((a, b) => a + b, 0), 0)}
+                    </strong>{' '}
+                    mã lỗi gắn kèm
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button type="button" onClick={() => handleResetForm(true)} className="dm-btn">
+                    Làm mới Form
+                  </button>
+                  <button type="button" onClick={handleSaveTest} className="dm-btn dm-btn-primary">
+                    <Save className="w-4 h-4" />
+                    <span>{editingTestId ? 'Cập Nhật Đề Này' : 'Lưu Đề Vào Hệ Thống'}</span>
+                  </button>
+                </div>
               </div>
             </div>
+
+
           </div>
         )}
 
         {/* ==================== TAB LIST ==================== */}
-        {activeTab === 'list' && (
-          <div className="space-y-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+        {activeTab === 'list' && (() => {
+          const hasActiveListFilters = Boolean(
+            listSearch.trim() || listFilterMode || listFilterScore || listFilterDraft
+          );
+          return (
+          <div className="rd-list-page space-y-4">
+            <div className="rd-toolbar-card">
+              <div className="rd-toolbar-top">
+                <div className="rd-search-box">
+                  <Search className="w-4 h-4 rd-search-icon" />
                   <input
                     type="text"
                     value={listSearch}
                     onChange={(e) => setListSearch(e.target.value)}
-                    placeholder="🔍 Tìm theo tên đề, chủ đề, bài học..."
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
+                    placeholder="Tìm theo tên đề, chủ đề, bài học..."
+                    className="rd-search-input"
                   />
+                  {listSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setListSearch('')}
+                      className="rd-search-clear"
+                      title="Xóa tìm kiếm"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="rd-toolbar-actions">
                   <button
+                    type="button"
                     onClick={() => setIsMergeModalOpen(true)}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm flex items-center gap-1.5"
+                    className="rd-btn-merge"
                     title="Gộp Passage 1, 2, 3 đã làm rải rác thành 1 đề 40 câu hoàn chỉnh"
                   >
-                    <Layers className="w-3.5 h-3.5" />
+                    <Layers className="w-4 h-4" />
                     <span>Gộp Các Passage</span>
                   </button>
 
-                  <button
-                    onClick={handleExportJson}
-                    className="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1 shadow-2xs"
-                    title="Xuất file sao lưu JSON"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>JSON</span>
-                  </button>
+                  <div className="rd-toolbar-io">
+                    <button
+                      type="button"
+                      onClick={handleExportJson}
+                      className="rd-btn-util"
+                      title="Xuất file sao lưu JSON"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>JSON</span>
+                    </button>
 
-                  <button
-                    onClick={handleExportCsv}
-                    className="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-emerald-700 border border-slate-200 flex items-center gap-1 shadow-2xs"
-                    title="Xuất Excel CSV"
-                  >
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Excel</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleExportCsv}
+                      className="rd-btn-util rd-btn-util--excel"
+                      title="Xuất Excel CSV"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5" />
+                      <span>Excel</span>
+                    </button>
 
-                  <label className="px-2.5 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 flex items-center gap-1 shadow-2xs cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Nhập JSON</span>
-                    <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
-                  </label>
+                    <label className="rd-btn-util cursor-pointer" title="Nhập dữ liệu từ file JSON">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Nhập JSON</span>
+                      <input type="file" accept=".json" onChange={handleImportJson} className="hidden" />
+                    </label>
+                  </div>
                 </div>
               </div>
 
               {/* Filters row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="rd-filter-row rd-filter-row--4">
                 <select
                   value={listFilterMode}
                   onChange={(e) => setListFilterMode(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-700 font-medium"
+                  className="rd-filter-select"
                 >
                   <option value="">-- Tất cả loại đề --</option>
                   <option value="full_test">Chỉ đề 40 câu</option>
@@ -2662,7 +2700,7 @@ export default function App() {
                 <select
                   value={listFilterScore}
                   onChange={(e) => setListFilterScore(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-700 font-medium"
+                  className="rd-filter-select"
                 >
                   <option value="">-- Mức điểm --</option>
                   <option value="high">Trên 75% (&gt;30 câu)</option>
@@ -2673,7 +2711,7 @@ export default function App() {
                 <select
                   value={listFilterDraft}
                   onChange={(e) => setListFilterDraft(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-700 font-medium"
+                  className="rd-filter-select"
                 >
                   <option value="">-- Trạng thái --</option>
                   <option value="draft">Chỉ đề dở dang 🚧</option>
@@ -2683,7 +2721,7 @@ export default function App() {
                 <select
                   value={listSortBy}
                   onChange={(e) => setListSortBy(e.target.value)}
-                  className="bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-700 font-medium"
+                  className="rd-filter-select"
                 >
                   <option value="date-desc">Mới nhất</option>
                   <option value="date-asc">Cũ nhất</option>
@@ -2694,65 +2732,110 @@ export default function App() {
               </div>
             </div>
 
+            <div className="rd-list-meta">
+              <span>
+                Hiển thị <strong>{filteredTests.length}</strong> / {tests.length} đề luyện tập
+              </span>
+              {hasActiveListFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setListSearch('');
+                    setListFilterMode('');
+                    setListFilterScore('');
+                    setListFilterDraft('');
+                  }}
+                  className="rd-reset-filter"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Xóa bộ lọc</span>
+                </button>
+              )}
+            </div>
+
             {/* Tests Cards List */}
             {filteredTests.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-400 text-sm">
+              <div className="rd-empty-card">
                 Không tìm thấy đề nào khớp bộ lọc.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="rd-test-list">
                 {filteredTests.map((t) => {
                   const pct = t.total > 0 ? Math.round((t.correct / t.total) * 100) : 0;
                   const isHigh = pct >= 75;
+                  const wrongCount = (t.questions || []).length;
+                  const toneClass = t.isDraft
+                    ? 'rd-test-card--draft'
+                    : isHigh
+                    ? 'rd-test-card--high'
+                    : 'rd-test-card--mid';
 
                   return (
                     <div
                       key={t.id}
-                      className={`bg-white border border-slate-200 hover:border-slate-300 rounded-2xl p-5 transition-all shadow-2xs ${
-                        t.isDraft ? 'border-l-4 border-l-purple-500' : isHigh ? 'border-l-4 border-l-emerald-500' : 'border-l-4 border-l-amber-500'
-                      }`}
+                      className={`rd-test-card ${toneClass}`}
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-sm font-extrabold text-slate-900">{t.name}</h3>
-                            {t.isDraft && (
-                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                                🚧 DỞ DANG
-                              </span>
-                            )}
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                      <div className="rd-test-main">
+                        <div className="rd-test-info">
+                          <div className="rd-test-head">
+                            <h3 className="rd-test-title">{t.name}</h3>
+                            <span
+                              className={`rd-mode-pill ${
+                                t.mode === 'passage' ? 'rd-mode-pill--passage' : 'rd-mode-pill--full'
+                              }`}
+                            >
                               {t.mode === 'passage' ? `Passage ${t.passageNumber || ''}` : 'Full Test 40Q'}
                             </span>
+                            {t.isDraft && (
+                              <span className="rd-draft-pill">
+                                Dở dang
+                              </span>
+                            )}
                           </div>
 
-                          <div className="text-xs text-slate-500 mt-1 flex items-center gap-2 flex-wrap">
-                            <span>📅 {t.date}</span>
-                            {t.topic && <span>· 🏷️ {t.topic}</span>}
-                            <span>· 🔍 {(t.questions || []).length} câu sai đã ghi</span>
+                          <div className="rd-test-submeta">
+                            <span className="rd-meta-item">
+                              <Calendar className="w-3.5 h-3.5" />
+                              <span>{t.date}</span>
+                            </span>
+                            {t.topic && (
+                              <span className="rd-meta-item rd-meta-item--topic">
+                                <Tag className="w-3.5 h-3.5" />
+                                <span>{t.topic}</span>
+                              </span>
+                            )}
+                            <span
+                              className={`rd-meta-item ${
+                                wrongCount > 0 ? 'rd-meta-item--warn' : ''
+                              }`}
+                            >
+                              <AlertCircle className="w-3.5 h-3.5" />
+                              <span>{wrongCount} câu sai đã ghi</span>
+                            </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
-                          <div className="text-right">
-                            <div className="text-base font-extrabold text-slate-900 font-mono">
-                              {t.correct} / {t.total}
-                              <span className="text-xs font-normal text-slate-500 ml-1">({pct}%)</span>
+                        <div className="rd-test-right">
+                          <div className="rd-score-box">
+                            <div className="rd-score-val">
+                              <span className="rd-score-num">{t.correct} / {t.total}</span>
+                              <span className="rd-score-pct">({pct}%)</span>
                             </div>
-                            <div className="text-xs font-bold text-amber-700 font-mono">Band {t.band}</div>
+                            <span className="rd-band-pill">Band {t.band}</span>
                           </div>
 
-                          <div className="flex items-center gap-1.5">
+                          <div className="rd-test-actions">
                             <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleEditTest(t.id);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer"
+                              className="rd-act-btn rd-act-btn--edit"
                               title="Sửa đề này"
                             >
-                              Sửa
+                              <Edit className="w-3.5 h-3.5" />
+                              <span>Sửa</span>
                             </button>
                             <button
                               type="button"
@@ -2760,10 +2843,11 @@ export default function App() {
                                 e.stopPropagation();
                                 handleDuplicateTest(t.id);
                               }}
-                              className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs cursor-pointer"
+                              className="rd-act-btn rd-act-btn--dup"
                               title="Nhân bản đề"
                             >
-                              Nhân bản
+                              <Copy className="w-3.5 h-3.5" />
+                              <span>Nhân bản</span>
                             </button>
                             <button
                               type="button"
@@ -2771,7 +2855,7 @@ export default function App() {
                                 e.stopPropagation();
                                 handleDeleteTest(t.id);
                               }}
-                              className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 hover:text-rose-700 cursor-pointer transition-colors"
+                              className="rd-act-btn rd-act-btn--del"
                               title="Xóa đề này"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2781,8 +2865,11 @@ export default function App() {
                       </div>
 
                       {t.lesson && (
-                        <div className="mt-3 text-xs text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                          <strong className="text-amber-800">💡 Bài học:</strong> {t.lesson}
+                        <div className="rd-test-lesson">
+                          <Lightbulb className="w-4 h-4 shrink-0 mt-0.5" />
+                          <div>
+                            <strong>Bài học:</strong> {t.lesson}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -2791,7 +2878,8 @@ export default function App() {
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* ==================== TAB LIBRARY ==================== */}
         {activeTab === 'library' && (
