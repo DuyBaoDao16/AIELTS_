@@ -132,10 +132,10 @@ html body #root .ui-view[data-view=r6]>.max-w-6xl>.grid>*{grid-column:auto !impo
 
 /* ===== Giao diá»‡n Sá»­a Äá» Chia ÄÃ´i (v12) ===== */
 .sp-ic{flex:none}
-.sp-open-btn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;width:100%;margin-top:10px;padding:13px 18px;border:0;border-radius:var(--rd-r-md,12px);background:#101733;color:#fff;font:700 14px var(--rd-body);cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}
+.sp-open-btn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;width:100%;margin-top:10px;padding:13px 18px;border:1px solid rgba(255,255,255,.22);border-radius:var(--rd-r-md,12px);background:#101733;color:#fff;font:700 14px var(--rd-body);cursor:pointer;transition:transform .16s,box-shadow .16s,background .16s}
 .sp-open-btn:hover{background:#1b2656;transform:translateY(-1px);box-shadow:var(--rd-shadow-hover)}
 .sp-open-btn:active{transform:none}
-html body #root .dash-stack.dash-stack.dash-stack .sp-open-btn:disabled,html body #root .dash-stack .sp-open-btn:disabled,html body #root .sp-open-btn:disabled{background:#6b7280 !important;background-color:#6b7280 !important;opacity:.72 !important;cursor:default !important;box-shadow:none !important;transform:none !important;filter:none !important;border-color:transparent !important}
+html body #root .dash-stack.dash-stack.dash-stack .sp-open-btn:disabled,html body #root .dash-stack .sp-open-btn:disabled,html body #root .sp-open-btn:disabled{background:#6b7280 !important;background-color:#6b7280 !important;opacity:.92 !important;cursor:default !important;box-shadow:none !important;transform:none !important;filter:none !important;border:1px solid rgba(255,255,255,.35) !important;color:#fff !important}
 .sp-open-n{padding:2px 9px;border-radius:999px;background:#ffffff22;font-size:12px;font-weight:700}
 html[data-theme=dark] .sp-open-btn{background:#2f5fe8}
 html[data-theme=dark] .sp-open-btn:hover{background:#4672f0}

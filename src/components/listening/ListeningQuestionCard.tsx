@@ -853,7 +853,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
         )}
 
         {/* Question Text */}
-        <div className="text-[15px] text-slate-900 font-semibold leading-relaxed whitespace-pre-line">
+        <div className="text-[17px] sm:text-lg text-slate-900 font-semibold leading-relaxed whitespace-pre-line">
           <span className="text-slate-500 font-bold mr-1.5">Câu hỏi:</span>
           {displayQText || '(Chưa nhập đề câu hỏi — bấm "Sửa đề / Transcript" hoặc dán ảnh)'}
         </div>
