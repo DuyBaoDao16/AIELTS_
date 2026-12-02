@@ -1,0 +1,128 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "User Profile",
+      "description": "User account settings including personal target band and exam date",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "targetBand": { "type": "number" },
+        "examDate": { "type": "string" },
+        "currentBand": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["email", "targetBand", "examDate"]
+    },
+    "customErrorCode": {
+      "title": "Custom Error Code",
+      "description": "User customized error code definition for personalized mistake tracking",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "desc": { "type": "string" },
+        "isSubjective": { "type": "boolean" },
+        "color": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["code", "name"]
+    },
+    "testRecord": {
+      "title": "Test Record",
+      "description": "Saved IELTS Reading test session with questions, notes, and AI diagnosis",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "testName": { "type": "string" },
+        "testDate": { "type": "string" },
+        "mode": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "correctCount": { "type": "number" },
+        "totalCount": { "type": "number" },
+        "bandScore": { "type": "string" },
+        "testTopic": { "type": "string" },
+        "testLesson": { "type": "string" },
+        "passageText": { "type": "string" },
+        "isDraft": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "testName"]
+    },
+    "communityInsight": {
+      "title": "Community Insight",
+      "description": "Shared battlefield strategy, trap analysis, and experience for RAG AI retrieval",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "tags": { "type": "string" },
+        "questionType": { "type": "string" },
+        "targetErrorCode": { "type": "string" },
+        "upvotes": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["authorId", "title", "content"]
+    },
+    "mediaAsset": {
+      "title": "Media Asset",
+      "description": "Individual compressed screenshot stored outside test documents so tests never hit the 1MB Firestore limit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "dataUrl": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "ownerId", "mimeType", "dataUrl", "sizeBytes"]
+    },
+    "userDraft": {
+      "title": "User Draft",
+      "description": "Cloud auto-saved form draft for Reading or Listening.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["reading", "listening"] },
+        "ownerId": { "type": "string" },
+        "skill": { "type": "string", "enum": ["reading", "listening"] },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "ownerId", "skill", "payload"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "Stores user settings, exam date, and target band"
+    },
+    "/users/{userId}/custom_error_codes/{codeId}": {
+      "schema": "customErrorCode",
+      "description": "Sub-collection of customized error codes for this user"
+    },
+    "/test_records/{testId}": {
+      "schema": "testRecord",
+      "description": "Cloud synced IELTS test attempts (recordType = test), filtered by userId"
+    },
+    "/test_records/{mediaRecordId}": {
+      "schema": "mediaAsset",
+      "description": "Deduplicated image documents offloaded from tests (recordType = mediaAsset)"
+    },
+    "/test_records/{draftRecordId}": {
+      "schema": "userDraft",
+      "description": "Private Reading/Listening auto-saved drafts (recordType = draft)"
+    },
+    "/community_insights/{postId}": {
+      "schema": "communityInsight",
+      "description": "Community shared lessons and trap explanations used by RAG"
+    }
+  }
+}

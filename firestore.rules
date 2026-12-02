@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /custom_error_codes/{codeId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Đề thi, media asset và draft đều nằm ở collection này, phân biệt bằng
+    // `recordType` (`test` / `mediaAsset` / `draft`) và lọc theo `userId`.
+    match /test_records/{testId} {
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid);
+    }
+
+    match /community_insights/{postId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isAuthenticated();
+      allow delete: if isAuthenticated() && resource.data.authorId == request.auth.uid;
+    }
+
+    match /ai_cache/{cacheId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+  }
+}

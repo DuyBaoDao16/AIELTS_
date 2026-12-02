@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Safeguard for browser extensions / test runners that try to override window.fetch
+      try {
+        const _origFetch = window.fetch ? window.fetch.bind(window) : null;
+        let _activeFetch = _origFetch;
+        Object.defineProperty(window, 'fetch', {
+          get() {
+            return _activeFetch;
+          },
+          set(newFetch) {
+            _activeFetch = typeof newFetch === 'function' ? newFetch : _origFetch;
+          },
+          configurable: true,
+          enumerable: true,
+        });
+      } catch (e) {
+        // Fallback if property definition is blocked
+      }
+
+      window.addEventListener('error', function(event) {
+        if (event && event.message && event.message.includes('fetch of #<Window> which has only a getter')) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return true;
+        }
+      });
+    </script>
+    <title>IELTS Reading 8.0 Rush - AI Diagnostic & Review Hub</title>
+    <meta name="description" content="Hệ thống sửa đề IELTS Reading thông minh tích hợp AI chẩn đoán bẫy E1-E12, ước lượng band điểm thực tế, quét ảnh câu sai tự động và lộ trình nước rút bứt phá 7.0 lên 8.0+ trước ngày 13/12." />
+    <meta property="og:title" content="IELTS Reading 8.0 Rush - AI Diagnostic & Review Hub" />
+    <meta property="og:description" content="Hệ thống sửa đề IELTS Reading thông minh tích hợp AI chẩn đoán bẫy E1-E12, ước lượng band điểm thực tế, quét ảnh câu sai tự động và lộ trình nước rút bứt phá 7.0 lên 8.0+ trước ngày 13/12." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-slate-100 text-slate-900 font-sans antialiased min-h-screen">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
