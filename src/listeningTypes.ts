@@ -278,14 +278,14 @@ export const LISTENING_TRAP_TYPES: ListeningTrapDefinition[] = [
     name: 'Bẫy từ ngữ không chắc chắn (Hedging)',
     group: 'vocab',
     groupLabel: 'Nhóm T: Bẫy Từ Vựng & Ngữ Pháp',
-    color: '#d97706',
+    color: '#b45309',
   },
   {
     code: 'T4',
     name: 'Bẫy đồng nghĩa (Paraphrase)',
     group: 'vocab',
     groupLabel: 'Nhóm T: Bẫy Từ Vựng & Ngữ Pháp',
-    color: '#0284c7',
+    color: '#0369a1',
   },
 
   // NHÓM D: BẪY DỮ LIỆU & THÔNG TIN
@@ -301,14 +301,14 @@ export const LISTENING_TRAP_TYPES: ListeningTrapDefinition[] = [
     name: 'Bẫy tự sửa lỗi (Self-Correction)',
     group: 'data',
     groupLabel: 'Nhóm D: Bẫy Dữ Liệu & Thông Tin',
-    color: '#ea580c',
+    color: '#c2410c',
   },
   {
     code: 'D3',
     name: 'Bẫy đảo lộn trật tự thông tin',
     group: 'data',
     groupLabel: 'Nhóm D: Bẫy Dữ Liệu & Thông Tin',
-    color: '#0d9488',
+    color: '#0f766e',
   },
 
   // NHÓM C: BẪY CẤU TRÚC & BỐI CẢNH

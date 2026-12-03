@@ -11,16 +11,16 @@ html{
   --rd-line-2:#edf0f8;
   --rd-ink:#0e1530;
   --rd-ink-2:#363f5c;
-  --rd-mute:#66708b;
-  --rd-faint:#98a1b8;
+  --rd-mute:#5c6680;
+  --rd-faint:#5f6b85;
   --rd-primary:#2f5fe8;
   --rd-primary-2:#5a5ce8;
   --rd-primary-soft:#eaf0ff;
   --rd-primary-line:#bccdf8;
   --rd-ring:rgba(47,95,232,.18);
   --rd-grad:linear-gradient(135deg,#2f62ee 0%,#5a5ce8 100%);
-  --rd-green:#0b8f64;  --rd-green-soft:#e5f6ee;  --rd-green-line:#b8e5d1;
-  --rd-amber:#a8620a;  --rd-amber-soft:#fdf1da;  --rd-amber-line:#f2d9a3;
+  --rd-green:#087a58;  --rd-green-soft:#e5f6ee;  --rd-green-line:#b8e5d1;
+  --rd-amber:#8a5006;  --rd-amber-soft:#fdf1da;  --rd-amber-line:#f2d9a3;
   --rd-rose:#c8284a;   --rd-rose-soft:#fdeaee;   --rd-rose-line:#f6c5cf;
   --rd-violet:#6a4fd6; --rd-violet-soft:#efeafe;
   --rd-shadow-xs:0 1px 2px rgba(14,21,48,.05);
@@ -42,7 +42,7 @@ html[data-theme=dark]{
   --rd-ink:#eef2ff;
   --rd-ink-2:#c6d0ec;
   --rd-mute:#93a1c8;
-  --rd-faint:#6b7aa6;
+  --rd-faint:#8b99c0;
   --rd-primary:#7a9cff;
   --rd-primary-2:#9097ff;
   --rd-primary-soft:rgba(96,130,255,.14);
@@ -965,6 +965,7 @@ html[data-theme=dark] .theme-modal{background:rgba(2,8,24,.84) !important}
 html[data-theme=dark] .theme-modal-card{background:#0d1833 !important;border-color:#1d2c55 !important;color:#eef2ff !important;box-shadow:0 24px 60px -20px rgba(0,0,0,.8) !important}
 html[data-theme=dark] .theme-modal-card :is(h1,h2,h3,b,strong){color:#eef2ff !important}
 html[data-theme=dark] .theme-modal-card :is(p,label,span,small){color:#c6d0ec !important}
+html[data-theme=dark] .theme-modal-card :is(button[class*="bg-blue-600"],button[class*="bg-emerald-600"],button[class*="bg-rose-600"],button[class*="bg-gradient"],button[class*="from-indigo-600"],button[type=submit],button.text-white) :is(span,small,p,label,svg){color:#fff !important}
 html[data-theme=dark] .theme-modal-card :is(.text-slate-900,.text-slate-800,.text-slate-700){color:#eef2ff !important}
 html[data-theme=dark] .theme-modal-card :is(.text-slate-600,.text-slate-500,.text-slate-400){color:#93a1c8 !important}
 html[data-theme=dark] .theme-modal-card :is(.text-rose-700,.text-rose-600){color:#ff7d93 !important}

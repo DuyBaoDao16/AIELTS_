@@ -1046,4 +1046,119 @@ html body #root .sp-root .sp-dots .sp-dot-q{border-radius:999px!important;backgr
 html body #root .sp-root .sp-dots .sp-dot-q:hover{background:var(--rd-primary-soft,#eff6ff)!important;color:var(--rd-primary,#2f5fe8)!important;transform:translateY(-1px)}
 html body #root .sp-root .sp-dots .sp-dot-q.on{background:var(--rd-primary,#2f5fe8)!important;color:#fff!important;border-color:var(--rd-primary,#2f5fe8)!important;box-shadow:0 0 0 3px var(--rd-card),0 0 0 5px rgba(47,95,232,.35)!important}
 
+/* ===== Contrast & readability fixes (light + dark) ===== */
+
+/* Active sidebar item: keep labels/icons white and badges readable on the blue pill */
+html[data-theme=dark] body #root .dash-ni.on :is(span,b,svg){color:#fff !important}
+html body #root .dash-ni.on em{background:rgba(0,0,0,.24) !important;color:#fff !important}
+html body #root .dash-ni.on em.red{background:#fff !important;color:#8f1d2f !important}
+
+/* Dashed upload areas: buttons keep their own text color */
+html body #root .dash-main .border-2.border-dashed :is(button,a) :is(span,p,small,b,strong){color:inherit !important}
+
+/* Disabled controls: readable text instead of barely visible grey */
+html body #root .sp-nav:disabled{opacity:1 !important;color:var(--rd-faint) !important}
+html body #root .dash-stack.dash-stack.dash-stack .sp-open-btn:disabled,
+html body #root .dash-stack .sp-open-btn:disabled,
+html body #root .sp-open-btn:disabled{background:#6b7280 !important;background-color:#6b7280 !important;color:#fff !important;opacity:1 !important}
+
+/* Split review workspace: active tabs / pagination need AA contrast in dark mode */
+html[data-theme=dark] body #root .sp-ptab.on{background:#2f5fe8 !important;border-color:#2f5fe8 !important;color:#fff !important;box-shadow:0 8px 18px -8px #2f5fe8 !important}
+html body #root .sp-ptab.on em{background:rgba(0,0,0,.28) !important;color:#fff !important}
+html[data-theme=dark] body #root .sp-nav-next{border-color:#2f5fe8 !important;background:#2f5fe8 !important;color:#fff !important}
+html[data-theme=dark] body #root .sp-nav-next:hover:not(:disabled){background:#2456d8 !important}
+html[data-theme=dark] body #root .sp-root .sp-dots .sp-dot-q.on{background:#2f5fe8 !important;border-color:#2f5fe8 !important;color:#fff !important}
+
+/* Success markers: darken emerald so the white check is readable */
+html body #root .bg-emerald-600.text-white{background-color:#047857 !important;border-color:#047857 !important}
+
+/* Amber text on light surfaces */
+html body #root .text-amber-600{color:var(--rd-amber) !important}
+
+/* Dark theme: purple labels */
+html[data-theme=dark] body #root .text-purple-800{color:var(--rd-violet) !important}
+
+/* Auth modal divider label sits on a white chip in both themes */
+html body .auth-card span.bg-white.px-3{background:var(--rd-card) !important;color:var(--rd-mute) !important}
+
+/* Dark theme modal tinted icon backgrounds */
+html[data-theme=dark] .theme-modal-card :is([class*="bg-rose-50"],[class*="bg-rose-100"],[class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-emerald-50"],[class*="bg-emerald-100"]){background:#0a1430 !important;border-color:#1d2c55 !important}
+
+/* Listening dark: ensure white text on bg-white cards is readable */
+html[data-theme=dark] body #root .ui-view[data-view^="l-"] .bg-white{color:var(--rd-ink) !important}
+html[data-theme=dark] body #root .ui-view[data-view^="l-"] .bg-white *{color:var(--rd-ink) !important}
+html[data-theme=dark] body #root .ui-view[data-view^="l-"] .bg-white hr{border-color:var(--rd-line) !important}
+
+/* Ensure step cards and explanation text are visible in dark */
+html[data-theme=dark] body #root .ui-steps-card{color:var(--rd-ink) !important}
+html[data-theme=dark] body #root .ui-steps-card span{color:var(--rd-ink) !important}
+
+/* Question list items: ensure text contrasts on dark bg */
+html[data-theme=dark] body #root .sp-qwrap{color:var(--rd-ink) !important}
+html[data-theme=dark] body #root .sp-qwrap span{color:var(--rd-ink) !important}
+
+/* Paragraph text readability in dark listening mode */
+html[data-theme=dark] body #root p{color:var(--rd-ink) !important;line-height:1.5 !important}
+
+/* Ensure badge/chip text is visible on slate-100/95 backgrounds */
+html[data-theme=dark] body #root .bg-slate-100/95,
+html[data-theme=dark] body #root .bg-gray-100/95{
+  background:var(--rd-field) !important;
+  border-color:var(--rd-line) !important;
+}
+html[data-theme=dark] body #root .bg-slate-100/95 span,
+html[data-theme=dark] body #root .bg-slate-100/95 *,
+html[data-theme=dark] body #root .bg-gray-100/95 span,
+html[data-theme=dark] body #root .bg-gray-100/95 *{
+  color:var(--rd-ink) !important;
+}
+/* Make slate-100/95 badges/pills attractive in dark */
+html[data-theme=dark] body #root .bg-slate-100/95 .font-semibold,
+html[data-theme=dark] body #root .bg-slate-100/95 .font-medium,
+html[data-theme=dark] body #root .bg-slate-100/95 .text-sm,
+html[data-theme=dark] body #root .bg-gray-100/95 .font-semibold,
+html[data-theme=dark] body #root .bg-gray-100/95 .font-medium,
+html[data-theme=dark] body #root .bg-gray-100/95 .text-sm{
+  color:var(--rd-ink) !important;
+}
+/* Specific fix for question numbering frames - darker in dark mode, still distinct */
+html[data-theme=dark] body #root div.px-5.py-4.border-b-2.border-slate-200.flex.items-center.justify-between.flex-wrap.gap-3.bg-slate-100/95{
+  background:#0a1628 !important;
+  border-color:#1d3a6e !important;
+  color:var(--rd-ink) !important;
+  font-size:15px !important;        /* enlarge question number frame text */
+  line-height:1.6 !important;
+}
+html[data-theme=dark] body #root div.px-5.py-4.border-b-2.border-slate-200.flex.items-center.justify-between.flex-wrap.gap-3.bg-slate-100/95 span,
+html[data-theme=dark] body #root div.px-5.py-4.border-b-2.border-slate-200.flex.items-center.justify-between.flex-wrap.gap-3.bg-slate-100/95 *{
+  color:var(--rd-ink) !important;
+  font-size:15px !important;        /* enlarge question text inside frame */
+  line-height:1.6 !important;
+}
+/* Enlarge question content text in dark mode */
+html[data-theme=dark] body #root .question-content,
+html[data-theme=dark] body #root .q-text,
+html[data-theme=dark] body #root div[class*="question"] .q-text{
+  font-size:16px !important;
+  line-height:1.6 !important;
+}
+/* Enlarge trap/option text in listening dark mode */
+html[data-theme=dark] body #root .trap-text,
+html[data-theme=dark] body #root .option-text,
+html[data-theme=dark] body #root .choice-text{
+  font-size:15px !important;
+  line-height:1.6 !important;
+}
+/* Enlarge question text in cards like Câu 29 block */
+html[data-theme=dark] body #root .bg-white.border.border-slate-200.rounded-3xl.p-6 .text-sm,
+html[data-theme=dark] body #root .bg-white.border.border-slate-200.rounded-3xl.p-6 p,
+html[data-theme=dark] body #root .bg-white.border.border-slate-200.rounded-3xl.p-6 div{
+  font-size:15px !important;
+  line-height:1.6 !important;
+}
+html[data-theme=dark] body #root .bg-white.border.border-slate-200.rounded-3xl.p-6 .font-medium,
+html[data-theme=dark] body #root .bg-white.border.border-slate-200.rounded-3xl.p-6 .font-semibold{
+  font-size:15px !important;
+}
+
 
