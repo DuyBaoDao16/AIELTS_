@@ -115,6 +115,14 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   const [isAnswerSheetOpen, setIsAnswerSheetOpen] = useState(false);
   const [isReAnalyzingActive, setIsReAnalyzingActive] = useState(false);
   const [reAnalyzeError, setReAnalyzeError] = useState<string | null>(null);
+  const [splitWidth, setSplitWidth] = useState<number>(() => {
+    try {
+      const saved = parseFloat(localStorage.getItem('aielts_sp_w') || '');
+      return saved >= 28 && saved <= 72 ? saved : 50;
+    } catch {
+      return 50;
+    }
+  });
 
   const orderedQuestions = useMemo(() => {
     return [...questions]
@@ -131,6 +139,9 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   const leftScrollRef = useRef<HTMLDivElement | null>(null);
   const rightScrollRef = useRef<HTMLDivElement | null>(null);
   const prevQuestionIdsRef = useRef<string[]>(questions.map((q) => q.id));
+  const splitMainRef = useRef<HTMLElement | null>(null);
+  const splitWidthRef = useRef(50);
+  splitWidthRef.current = splitWidth;
 
   // Clamp activeIndex if questions shrink, or jump to newly added manual question
   useEffect(() => {
@@ -169,6 +180,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
         return;
       }
       const tag = (e.target as HTMLElement | null)?.tagName;
+      if ((e.target as HTMLElement | null)?.getAttribute?.('role') === 'separator') return;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement | null)?.isContentEditable) return;
       if (e.key === 'ArrowLeft' && activeIndex > 0) {
         setActiveIndex((idx) => Math.max(0, idx - 1));
@@ -724,6 +736,46 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   const allIdx = activeIndex;
   const passLabel = (n: 1 | 2 | 3) => n === 1 ? '1–13' : n === 2 ? '14–26' : '27–40';
 
+  const saveSplitWidth = (v: number) => {
+    try {
+      localStorage.setItem('aielts_sp_w', String(v));
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const handleSplitDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const rect = splitMainRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    document.body.classList.add('sp-drag');
+    const handleMove = (ev: PointerEvent) => {
+      setSplitWidth(Math.min(72, Math.max(28, ((ev.clientX - rect.left) / rect.width) * 100)));
+    };
+    const handleUp = () => {
+      el.removeEventListener('pointermove', handleMove);
+      el.removeEventListener('pointerup', handleUp);
+      el.removeEventListener('pointercancel', handleUp);
+      document.body.classList.remove('sp-drag');
+      saveSplitWidth(splitWidthRef.current);
+    };
+    el.addEventListener('pointermove', handleMove);
+    el.addEventListener('pointerup', handleUp);
+    el.addEventListener('pointercancel', handleUp);
+  };
+  const handleSplitGripKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const delta = e.key === 'ArrowLeft' ? -2 : e.key === 'ArrowRight' ? 2 : 0;
+    if (!delta) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setSplitWidth((v) => {
+      const next = Math.min(72, Math.max(28, v + delta));
+      saveSplitWidth(next);
+      return next;
+    });
+  };
+
   return (
     <div
       data-testid="reading-split-review-workspace"
@@ -775,16 +827,27 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
         </button>
       </header>
 
-      <main className="sp-main">
+      <main
+        className="sp-main"
+        ref={splitMainRef}
+        style={{ gridTemplateColumns: `minmax(0,${splitWidth}fr) 16px minmax(0,${100 - splitWidth}fr)` }}
+      >
         <section className="sp-pane sp-pane-p" aria-label="Bài đọc">
           <div className="sp-pane-head">
             {testMode === 'full_test' ? (
-              <div className="sp-ptabs">
+              <div className="sp-ptabs" role="tablist">
                 {[1, 2, 3].map((n) => {
                   const pn = n as 1 | 2 | 3;
                   return (
-                    <button key={n} type="button" className={`sp-ptab${pn === activePassageRef ? ' on' : ''}`} onClick={() => pickPassage(pn)}>
-                      Passage {n}
+                    <button
+                      key={n}
+                      type="button"
+                      role="tab"
+                      aria-selected={pn === activePassageRef}
+                      className={`sp-ptab sp-p${n}${pn === activePassageRef ? ' on' : ''}`}
+                      onClick={() => pickPassage(pn)}
+                    >
+                      <span className="sp-ptab-t"><small>Passage</small><b>{n}</b></span>
                       <em>{(navigatorSummary.itemsByPassage[pn] || []).length}</em>
                     </button>
                   );
@@ -839,6 +902,26 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
             )}
           </div>
         </section>
+
+        <div
+          className="sp-grip"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Kéo để đổi độ rộng bài đọc và câu sai"
+          aria-valuenow={Math.round(splitWidth)}
+          aria-valuemin={28}
+          aria-valuemax={72}
+          tabIndex={0}
+          title="Kéo để chỉnh · bấm đúp để về 50/50"
+          onPointerDown={handleSplitDragStart}
+          onKeyDown={handleSplitGripKeyDown}
+          onDoubleClick={() => {
+            setSplitWidth(50);
+            saveSplitWidth(50);
+          }}
+        >
+          <i />
+        </div>
 
         <section className="sp-pane sp-pane-q" aria-label="Câu sai">
           <div className="sp-pane-head">
@@ -1049,19 +1132,10 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
           <b>{testMode === 'full_test' ? `Passage ${activePassageRef}` : 'Bài đọc'}</b>
           <span>{activeQuestion ? `Câu ${curInList >= 0 ? curInList + 1 : activeIndex + 1}/${curList.length || orderedQuestions.length} sai${typeof correctCount === 'number' && typeof totalCount === 'number' ? ` · Đúng ${correctCount}/${totalCount}` : ''}` : 'Chưa có câu sai'}</span>
         </div>
-        <nav className="sp-dots" aria-label="Chọn câu">
-          {testMode === 'full_test' ? [1, 2, 3].map((n) => {
-            const pn = n as 1 | 2 | 3;
-            const items = navigatorSummary.itemsByPassage[pn] || [];
-            if (pn === activePassageRef) {
-              return items.map((item) => (
-                <button key={item.id} type="button" className={`sp-dot-q sp-p${n}${item.index === activeIndex ? ' on' : ''}`} onClick={() => setActiveIndex(item.index)} aria-label={`Câu ${item.displayNum}`} aria-current={item.index === activeIndex ? 'true' : undefined}>{item.displayNum}</button>
-              ));
-            }
-            return <button key={`p${n}`} type="button" className="sp-dot-p" onClick={() => pickPassage(pn)}>P{n}</button>;
-          }) : orderedQuestions.map((q, idx) => (
-            <button key={q.id} type="button" className={`sp-dot-q sp-p${activePassageRef}${idx === activeIndex ? ' on' : ''}`} onClick={() => setActiveIndex(idx)}>{q.num}</button>
-          ))}
+        <nav className="sp-dots" aria-label="Các câu sai">
+          {curList.length ? curList.map((item) => (
+            <button key={item.id} type="button" className={`sp-dot-q sp-p${activePassageRef}${item.index === activeIndex ? ' on' : ''}`} onClick={() => setActiveIndex(item.index)} aria-label={`Câu ${item.displayNum}`} aria-current={item.index === activeIndex ? 'true' : undefined}>{item.displayNum}</button>
+          )) : <span className="sp-nodot">Passage này chưa có câu sai</span>}
         </nav>
         <div className="sp-step">
           <button type="button" className="sp-nav" disabled={activeIndex <= 0} onClick={() => go(-1)}><ChevronLeft className="w-4 h-4" /><span>Trước</span></button>

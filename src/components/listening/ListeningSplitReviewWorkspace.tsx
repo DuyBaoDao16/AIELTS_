@@ -125,6 +125,14 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
   const [audioStatus, setAudioStatus] = useState<'idle' | 'loading' | 'playing'>('idle');
   const [playingMode, setPlayingMode] = useState<'snippet' | 'full' | null>(null);
   const [audioError, setAudioError] = useState<string | null>(null);
+  const [splitWidth, setSplitWidth] = useState<number>(() => {
+    try {
+      const saved = parseFloat(localStorage.getItem('aielts_sp_w') || '');
+      return saved >= 28 && saved <= 72 ? saved : 50;
+    } catch {
+      return 50;
+    }
+  });
 
   const orderedQuestions = useMemo(() => {
     return [...questions]
@@ -141,6 +149,9 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
   const leftScrollRef = useRef<HTMLDivElement | null>(null);
   const rightScrollRef = useRef<HTMLDivElement | null>(null);
   const prevQuestionIdsRef = useRef<string[]>(questions.map((q) => q.id));
+  const splitMainRef = useRef<HTMLElement | null>(null);
+  const splitWidthRef = useRef(50);
+  splitWidthRef.current = splitWidth;
 
   useEffect(() => () => { stopAllListeningAudio(); }, []);
 
@@ -173,6 +184,7 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
+      if ((e.target as HTMLElement | null)?.getAttribute?.('role') === 'separator') return;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement | null)?.isContentEditable) return;
       if (e.key === 'ArrowLeft' && activeIndex > 0) setActiveIndex((idx) => Math.max(0, idx - 1));
       else if (e.key === 'ArrowRight' && activeIndex < orderedQuestions.length - 1) setActiveIndex((idx) => Math.min(orderedQuestions.length - 1, idx + 1));
@@ -445,6 +457,46 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
   const curList = navigatorSummary.itemsByPart[activePartRef] || [];
   const curInList = curList.findIndex((x) => x.index === activeIndex);
 
+  const saveSplitWidth = (v: number) => {
+    try {
+      localStorage.setItem('aielts_sp_w', String(v));
+    } catch {
+      // ignore storage errors
+    }
+  };
+  const handleSplitDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const rect = splitMainRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const el = e.currentTarget;
+    el.setPointerCapture(e.pointerId);
+    document.body.classList.add('sp-drag');
+    const handleMove = (ev: PointerEvent) => {
+      setSplitWidth(Math.min(72, Math.max(28, ((ev.clientX - rect.left) / rect.width) * 100)));
+    };
+    const handleUp = () => {
+      el.removeEventListener('pointermove', handleMove);
+      el.removeEventListener('pointerup', handleUp);
+      el.removeEventListener('pointercancel', handleUp);
+      document.body.classList.remove('sp-drag');
+      saveSplitWidth(splitWidthRef.current);
+    };
+    el.addEventListener('pointermove', handleMove);
+    el.addEventListener('pointerup', handleUp);
+    el.addEventListener('pointercancel', handleUp);
+  };
+  const handleSplitGripKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const delta = e.key === 'ArrowLeft' ? -2 : e.key === 'ArrowRight' ? 2 : 0;
+    if (!delta) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setSplitWidth((v) => {
+      const next = Math.min(72, Math.max(28, v + delta));
+      saveSplitWidth(next);
+      return next;
+    });
+  };
+
   return (
     <div data-testid="listening-split-review-workspace" className={`sp-root sp-mv-${mv}`} role="dialog" aria-modal="true" aria-label="Giao diện Sửa Đề Chia Đôi - Listening">
       <header className="sp-top">
@@ -465,16 +517,28 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
         <button type="button" className="sp-save" onClick={onSaveTest}><Save className="w-4 h-4" /><span>{editingTestId ? 'Cập nhật đề' : 'Lưu đề'}</span></button>
       </header>
 
-      <main className="sp-main">
+      <main
+        className="sp-main"
+        ref={splitMainRef}
+        style={{ gridTemplateColumns: `minmax(0,${splitWidth}fr) 16px minmax(0,${100 - splitWidth}fr)` }}
+      >
         <section className="sp-pane sp-pane-p" aria-label="Transcript">
           <div className="sp-pane-head">
             {sectionMode === 'full_test' ? (
-              <div className="sp-ptabs">
+              <div className="sp-ptabs" role="tablist">
                 {[1, 2, 3, 4].map((n) => {
                   const pn = n as 1 | 2 | 3 | 4;
                   return (
-                    <button key={n} type="button" className={`sp-ptab${pn === activePartRef ? ' on' : ''}`} onClick={() => pickPart(pn)}>
-                      Part {n}<em>{(navigatorSummary.itemsByPart[pn] || []).length}</em>
+                    <button
+                      key={n}
+                      type="button"
+                      role="tab"
+                      aria-selected={pn === activePartRef}
+                      className={`sp-ptab sp-p${n}${pn === activePartRef ? ' on' : ''}`}
+                      onClick={() => pickPart(pn)}
+                    >
+                      <span className="sp-ptab-t"><small>Part</small><b>{n}</b></span>
+                      <em>{(navigatorSummary.itemsByPart[pn] || []).length}</em>
                     </button>
                   );
                 })}
@@ -543,6 +607,26 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
             )}
           </div>
         </section>
+
+        <div
+          className="sp-grip"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Kéo để đổi độ rộng transcript và câu sai"
+          aria-valuenow={Math.round(splitWidth)}
+          aria-valuemin={28}
+          aria-valuemax={72}
+          tabIndex={0}
+          title="Kéo để chỉnh · bấm đúp để về 50/50"
+          onPointerDown={handleSplitDragStart}
+          onKeyDown={handleSplitGripKeyDown}
+          onDoubleClick={() => {
+            setSplitWidth(50);
+            saveSplitWidth(50);
+          }}
+        >
+          <i />
+        </div>
 
         <section className="sp-pane sp-pane-q" aria-label="Câu sai">
           <div className="sp-pane-head">
