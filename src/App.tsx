@@ -22,6 +22,7 @@ import { LibraryView } from './components/LibraryView';
 import { BandEstimatorView } from './components/BandEstimatorView';
 import { RoadmapView } from './components/RoadmapView';
 import { ReviewFlashcardsView } from './components/ReviewFlashcardsView';
+import { HomeView, HomeNavIcon } from './components/HomeView';
 import { ConfirmModal } from './components/ConfirmModal';
 import { compressImage } from './utils/imageCompressor';
 import { ListeningModule } from './components/listening/ListeningModule';
@@ -125,8 +126,8 @@ export default function App() {
 
   const [skillMode, setSkillMode] = useState<'reading' | 'listening'>('reading');
   const [activeTab, setActiveTab] = useState<
-    'input' | 'list' | 'library' | 'estimator' | 'roadmap' | 'review' | 'analytics' | 'mindset' | 'flashcards'
-  >('input');
+    'home' | 'input' | 'list' | 'library' | 'estimator' | 'roadmap' | 'review' | 'analytics' | 'mindset' | 'flashcards'
+  >('home');
 
   // Form State
   const [editingTestId, setEditingTestId] = useState<string | null>(null);
@@ -1474,6 +1475,7 @@ export default function App() {
           {
             label: 'Luyện tập',
             items: [
+              { tab: 'home', label: 'Trang chủ', icon: HomeNavIcon },
               { tab: 'input', label: 'Sửa & Quét Đề', icon: Edit },
               { tab: 'list', label: 'Danh Sách Đề', icon: List, badge: tests.length },
             ],
@@ -1486,7 +1488,7 @@ export default function App() {
             ],
           },
           {
-            label: 'Cộng đồng và tiến độ',
+            label: 'Tiến độ',
             items: [
               { tab: 'estimator', label: 'Ước Lượng Điểm', icon: Sparkles },
               { tab: 'roadmap', label: `Lộ Trình ${getTargetBand(profile).toFixed(1)}`, icon: Route },
@@ -1497,6 +1499,7 @@ export default function App() {
           {
             label: 'Luyện tập',
             items: [
+              { tab: 'home', label: 'Trang chủ', icon: HomeNavIcon },
               { tab: 'input', label: 'Sửa & Quét Đề Nghe', icon: Headphones },
               { tab: 'list', label: 'Danh Sách Đề', icon: List, badge: listeningTests.length },
             ],
@@ -1509,7 +1512,7 @@ export default function App() {
             ],
           },
           {
-            label: 'Cộng đồng và tiến độ',
+            label: 'Tiến độ',
             items: [
               { tab: 'analytics', label: 'Thống Kê & Phân Tích', icon: Sparkles },
               { tab: 'roadmap', label: 'Lộ Trình Audio Lab', icon: Route },
@@ -1542,7 +1545,7 @@ export default function App() {
   const handleSkillSwitch = (skill: 'reading' | 'listening') => {
     if (skill !== skillMode) {
       setSkillMode(skill);
-      setActiveTab('input');
+      setActiveTab(activeTab === 'home' ? 'home' : 'input');
     }
     setNavOpen(false);
   };
@@ -1715,7 +1718,16 @@ export default function App() {
                   ] || activeTab
             }
           >
-        {skillMode === 'listening' ? (
+        {activeTab === 'home' ? (
+          <HomeView
+            skill={skillMode}
+            tests={skillMode === 'reading' ? tests.length : listeningTests.length}
+            wrong={totalWrongQuestions}
+            band={skillMode === 'reading' ? readingBandFromResults : listeningBandFromResults}
+            target={getTargetBand(profile)}
+            onGo={(tab) => setActiveTab(tab as typeof activeTab)}
+          />
+        ) : skillMode === 'listening' ? (
           <ListeningModule
             activeTab={activeTab as any}
             setActiveTab={(tab: any) => setActiveTab(tab)}

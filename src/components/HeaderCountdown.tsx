@@ -21,6 +21,7 @@ interface Props {
 }
 
 const READING_TABS: Record<string, string> = {
+  home: 'Trang chủ',
   input: 'Sửa & Quét Đề',
   list: 'Danh Sách Đề',
   library: 'Thư Viện Câu Sai',
@@ -30,6 +31,7 @@ const READING_TABS: Record<string, string> = {
 };
 
 const LISTENING_TABS: Record<string, string> = {
+  home: 'Trang chủ',
   input: 'Sửa & Quét Đề Nghe',
   list: 'Danh Sách Đề Nghe',
   library: 'Thư Viện Câu Sai',
@@ -85,10 +87,6 @@ export const HeaderCountdown: React.FC<Props> = ({
 
   const labels = skillMode === 'reading' ? READING_TABS : LISTENING_TABS;
   const title = labels[activeTab] || (skillMode === 'reading' ? 'Sửa & Quét Đề' : 'Sửa & Quét Đề Nghe');
-  const subtitle =
-    skillMode === 'reading'
-      ? 'Chẩn đoán bẫy · Mã lỗi riêng · Ước lượng Band · Lộ trình cá nhân'
-      : 'Phản biện phủ đầu · Audio Lab · Lộ trình cá nhân';
   const displayName = profile?.displayName || profile?.email?.split('@')[0] || 'Học viên';
   const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
 
@@ -106,7 +104,6 @@ export const HeaderCountdown: React.FC<Props> = ({
 
       <div className="t">
         <h1 className="meta-in">{title}</h1>
-        <p className="meta-in">{subtitle}</p>
       </div>
 
       <div className="dash-ctrl min">
