@@ -20,30 +20,7 @@ interface Props {
   onToggleSidebar?: () => void;
 }
 
-const READING_TABS: Record<string, string> = {
-  home: 'Trang chủ',
-  input: 'Sửa & Quét Đề',
-  list: 'Danh Sách Đề',
-  library: 'Thư Viện Câu Sai',
-  review: 'Flashcard Ôn Tập',
-  estimator: 'Ước Lượng Điểm',
-  roadmap: 'Lộ Trình Nước Rút',
-};
-
-const LISTENING_TABS: Record<string, string> = {
-  home: 'Trang chủ',
-  input: 'Sửa & Quét Đề Nghe',
-  list: 'Danh Sách Đề Nghe',
-  library: 'Thư Viện Câu Sai',
-  analytics: 'Thống Kê & Phân Tích Bẫy',
-  roadmap: 'Lộ Trình Audio Lab',
-  mindset: 'Luyện Tư Duy Nghe',
-  flashcards: 'Flashcard Nghe',
-};
-
 export const HeaderCountdown: React.FC<Props> = ({
-  activeTab,
-  skillMode = 'reading',
   theme,
   onChangeTheme,
   profile,
@@ -85,8 +62,7 @@ export const HeaderCountdown: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [examDate]);
 
-  const labels = skillMode === 'reading' ? READING_TABS : LISTENING_TABS;
-  const title = labels[activeTab] || (skillMode === 'reading' ? 'Sửa & Quét Đề' : 'Sửa & Quét Đề Nghe');
+  const title = 'IELTS';
   const displayName = profile?.displayName || profile?.email?.split('@')[0] || 'Học viên';
   const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
 

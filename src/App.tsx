@@ -15,7 +15,6 @@ import { AuthModal } from './components/AuthModal';
 import { ProfileSettingsModal } from './components/ProfileSettingsModal';
 import { HeaderCountdown } from './components/HeaderCountdown';
 import { PassageEditor } from './components/PassageEditor';
-import { QuestionFourStepCard } from './components/QuestionFourStepCard';
 import { ReadingSplitReviewWorkspace } from './components/ReadingSplitReviewWorkspace';
 import { MergePassagesModal } from './components/MergePassagesModal';
 import { LibraryView } from './components/LibraryView';
@@ -143,21 +142,9 @@ export default function App() {
   const [testLesson, setTestLesson] = useState('');
   const [passageText, setPassageText] = useState('');
   const [passages, setPassages] = useState<{ p1: string; p2: string; p3: string }>({ p1: '', p2: '', p3: '' });
-  const [questionPassageFilter, setQuestionPassageFilter] = useState<'all' | 1 | 2 | 3>('all');
   const [isDraftFlag, setIsDraftFlag] = useState(false);
   const [currentQuestions, setCurrentQuestions] = useState<IELTSQuestion[]>([]);
   const [inputSubView, setInputSubView] = useState<'setup' | 'review'>('setup');
-  const [expandedQuestionIds, setExpandedQuestionIds] = useState<Set<string>>(new Set());
-  const allQuestionsCollapsed = currentQuestions.length > 0 && currentQuestions.every((q) => !expandedQuestionIds.has(q.id));
-  const toggleQuestionCollapse = (id: string) => {
-    setExpandedQuestionIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
-  };
-  const collapseAllQuestions = () => setExpandedQuestionIds(new Set());
-  const expandAllQuestions = () => setExpandedQuestionIds(new Set(currentQuestions.map((q) => q.id)));
 
   // Multi-image list: per-passage buckets in full_test mode + flat list in single-passage mode
   const [activeFullTestPassage, setActiveFullTestPassage] = useState<1 | 2 | 3>(1);
@@ -969,7 +956,6 @@ export default function App() {
         });
 
       const mergedQuestions = mergeExtractedQuestionsDeduplicated(finalizedExisting, dedupedExtracted);
-      setQuestionPassageFilter('all');
       setCurrentQuestions(mergedQuestions);
       triggerAutoDraft();
 
@@ -988,10 +974,6 @@ export default function App() {
       if (mergedQuestions.length > 0) {
         setInputSubView('review');
       }
-
-      setTimeout(() => {
-        document.getElementById('questions-section')?.scrollIntoView({ behavior: 'smooth' });
-      }, 150);
     } catch (err: any) {
       const errorMsg = formatFriendlyGeminiError(err, 'Không thể kết nối đến máy chủ.');
       setScanError(errorMsg);
@@ -1024,6 +1006,7 @@ export default function App() {
     };
     setCurrentQuestions([...currentQuestions, newQ]);
     triggerAutoDraft();
+    setInputSubView('review');
   };
 
   const handleUpdateQuestion = (updated: IELTSQuestion) => {
@@ -1070,16 +1053,6 @@ export default function App() {
     });
   };
 
-  const handleMoveQuestion = (id: string, dir: -1 | 1) => {
-    const idx = currentQuestions.findIndex((q) => q.id === id);
-    const newIdx = idx + dir;
-    if (newIdx < 0 || newIdx >= currentQuestions.length) return;
-    const arr = [...currentQuestions];
-    [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
-    setCurrentQuestions(arr);
-    triggerAutoDraft();
-  };
-
   const handleCopyQuestion = (q: IELTSQuestion) => {
     setClipboardQuestion(q);
     showToast(`Đã sao chép Câu ${q.num}`, 'success');
@@ -1098,6 +1071,7 @@ export default function App() {
     };
     setCurrentQuestions([...currentQuestions, cloned]);
     triggerAutoDraft();
+    setInputSubView('review');
     showToast(`Đã dán Câu ${cloned.num} vào đề`, 'success');
   };
 
@@ -2081,6 +2055,28 @@ export default function App() {
                 </label>
               </div>
 
+              {/* Manual question entry (directly under the image picker button) */}
+              <div className="flex items-center justify-end gap-2 flex-wrap">
+                {clipboardQuestion && (
+                  <button
+                    type="button"
+                    onClick={handlePasteQuestion}
+                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-blue-700 border border-slate-200 shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                    <span>Dán câu đã copy</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleAddQuestion}
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5 text-blue-600" />
+                  <span>+ Thêm câu thủ công</span>
+                </button>
+              </div>
+
               {/* Big Dropzone */}
               <div
                 tabIndex={0}
@@ -2189,10 +2185,7 @@ export default function App() {
                   ) : (
                     <>
                       <Sparkles className="w-5 h-5 text-amber-300" />
-                      <span>
-                        BẮT ĐẦU QUÉT &amp; PHÂN TÍCH TOÀN BỘ ĐỀ ({totalQueuedImages} Ảnh +{' '}
-                        {testMode === 'full_test' ? '3 Passage' : '1 Passage'})
-                      </span>
+                      <span>BẮT ĐẦU QUÉT &amp; PHÂN TÍCH</span>
                     </>
                   )}
                 </button>
@@ -2383,226 +2376,10 @@ export default function App() {
               </div>
             )}
 
-            {/* Visual 4 Steps Pills Header (Matching Image 2) */}
-            <div className="ui-steps-card flex items-center justify-center gap-2 flex-wrap pt-2">
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-emerald-700 border border-emerald-200 shadow-2xs">1. Giải thích đáp án đúng trước</span>
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-rose-700 border border-rose-200 shadow-2xs">2. Vạch trần bẫy sai</span>
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-blue-700 border border-blue-200 shadow-2xs">3. Gợi ý mã lỗi Taxonomy v8.0</span>
-              <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-amber-700 border border-amber-200 shadow-2xs">4. Bài học vàng 8.0</span>
-            </div>
-
-            {/* Questions + Step 5 side-by-side */}
-            <div className="ui-step5-anchor -mt-1">
-              <div id="questions-section" className="space-y-4 scroll-mt-6 ui-step5-main">
-              <div className="flex items-center justify-between gap-3 flex-wrap px-1 w-full">
-                <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
-                  <span className="text-base font-extrabold text-slate-900">
-                    🔍 Các Câu Sai Đã Phân Tích ({currentQuestions.length})
-                  </span>
-                  {typeof totalCount === 'number' && typeof correctCount === 'number' && (
-                    <span className="text-xs text-slate-500 font-medium">
-                      (Mục tiêu: {Math.max(0, totalCount - correctCount)} câu sai)
-                    </span>
-                  )}
-                  {enrichingQuestionIds.length > 0 && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Đang tăng tốc phân tích phủ đầu {enrichingQuestionIds.length} câu...</span>
-                    </span>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap justify-end">
-                  <button
-                    type="button"
-                    onClick={() => currentQuestions.length > 0 && setInputSubView('review')}
-                    className="sp-open-btn"
-                    disabled={currentQuestions.length === 0}
-                    style={{
-                      marginTop: 0,
-                      width: 'auto',
-                      padding: '10px 16px',
-                      fontSize: 13,
-                      ...(currentQuestions.length === 0 ? { background: '#6b7280', opacity: 0.85, cursor: 'default', boxShadow: 'none' } : {}),
-                    }}
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sp-ic" style={{ width: 16, height: 16 }} aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
-                    <span>Mở giao diện Sửa Đề Chia Đôi</span>
-                    <span className="sp-open-n">{currentQuestions.length} câu đã phân tích</span>
-                  </button>
-                  {clipboardQuestion && (
-                    <button
-                      type="button"
-                      onClick={handlePasteQuestion}
-                      className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-blue-700 border border-slate-200 shadow-2xs flex items-center gap-1"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Dán câu đã copy</span>
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleAddQuestion}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-1"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-blue-600" />
-                    <span>+ Thêm câu thủ công</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* In Full Test Mode: Dedicated Passage Filter / Segregation Tabs */}
-              {testMode === 'full_test' && currentQuestions.length > 0 && (
-                <div className="bg-white border border-slate-200 rounded-2xl p-2.5 flex items-center gap-2 flex-wrap shadow-2xs">
-                  <span className="text-xs font-bold text-slate-600 px-2 flex items-center gap-1.5">
-                    <Layers className="w-4 h-4 text-blue-600" />
-                    <span>Lọc hiển thị theo Passage:</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setQuestionPassageFilter('all')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                      questionPassageFilter === 'all'
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                    }`}
-                  >
-                    Tất cả ({currentQuestions.length} câu)
-                  </button>
-
-                  {[1, 2, 3].map((pNum) => {
-                    const count = currentQuestions.filter((q) => {
-                      const pref = q.passageRef || (parseInt(q.num) <= 13 ? 1 : parseInt(q.num) <= 26 ? 2 : 3);
-                      return pref === pNum;
-                    }).length;
-                    const isActive = questionPassageFilter === pNum;
-
-                    return (
-                      <button
-                        key={pNum}
-                        type="button"
-                        onClick={() => setQuestionPassageFilter(pNum as 1 | 2 | 3)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                          isActive
-                            ? 'bg-blue-600 text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                      >
-                        <span>Passage {pNum}</span>
-                        <span className="text-[11px] opacity-80">
-                          (Q{pNum === 1 ? '1–13' : pNum === 2 ? '14–26' : '27–40'})
-                        </span>
-                        <span
-                          className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold ${
-                            isActive ? 'bg-white/30 text-white' : count > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-600'
-                          }`}
-                        >
-                          {count} sai
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {currentQuestions.length === 0 ? (
-                <div className="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-12 text-center text-slate-400">
-                  <p className="text-sm font-semibold text-slate-700 mb-1">
-                    Chưa có câu sai nào được ghi nhận.
-                  </p>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
-                    Hãy kéo thả ảnh đề thi ở khung phía trên và bấm <strong>"⚡ BẮT ĐẦU QUÉT & PHÂN TÍCH"</strong> để AI tự động nhận diện và phân tích toàn bộ câu sai cho bạn!
-                  </p>
-                </div>
-              ) : testMode === 'full_test' && questionPassageFilter === 'all' ? (
-                // Grouped presentation when viewing All in Full Test
-                <div className="space-y-6">
-                  {[1, 2, 3].map((pNum) => {
-                    const pQuestions = currentQuestions.filter((q) => {
-                      const pref = q.passageRef || (parseInt(q.num) <= 13 ? 1 : parseInt(q.num) <= 26 ? 2 : 3);
-                      return pref === pNum;
-                    });
-
-                    if (pQuestions.length === 0) return null;
-
-                    return (
-                      <div key={pNum} className="space-y-3">
-                        <div className="flex items-center justify-between px-3 py-2 bg-slate-200/70 border border-slate-300 rounded-xl">
-                          <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-sm text-slate-900">
-                              {pNum === 1 ? '📘 PASSAGE 1' : pNum === 2 ? '🔮 PASSAGE 2' : '📙 PASSAGE 3'}
-                            </span>
-                            <span className="text-xs text-slate-600 font-medium">
-                              (Câu {pNum === 1 ? '1 đến 13' : pNum === 2 ? '14 đến 26' : '27 đến 40'})
-                            </span>
-                          </div>
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-rose-700 border border-slate-200 shadow-2xs font-mono">
-                            {pQuestions.length} câu sai
-                          </span>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-4 items-start">
-                          {pQuestions.map((q) => {
-                            const originalIdx = currentQuestions.findIndex((item) => item.id === q.id);
-                            return (
-                              <QuestionFourStepCard
-                                key={q.id}
-                                question={q}
-                                index={originalIdx}
-                                totalQuestions={currentQuestions.length}
-                                onUpdate={handleUpdateQuestion}
-                                onDelete={handleDeleteQuestion}
-                                onMove={handleMoveQuestion}
-                                onCopy={handleCopyQuestion}
-                                passageText={testMode === 'full_test' ? (passages[`p${q.passageRef || 1}` as keyof typeof passages] || passageText) : passageText}
-                                testName={testName}
-                                isAutoEnriching={enrichingQuestionIds.includes(q.id)}
-                                isCollapsed={!expandedQuestionIds.has(q.id)}
-                                onToggleCollapse={() => toggleQuestionCollapse(q.id)}
-                              />
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                // Filtered or Single Passage mode
-                <div className="grid grid-cols-1 gap-4 items-start">
-                  {currentQuestions
-                    .filter((q) => {
-                      if (testMode !== 'full_test' || questionPassageFilter === 'all') return true;
-                      const pref = q.passageRef || (parseInt(q.num) <= 13 ? 1 : parseInt(q.num) <= 26 ? 2 : 3);
-                      return pref === questionPassageFilter;
-                    })
-                    .map((q) => {
-                      const originalIdx = currentQuestions.findIndex((item) => item.id === q.id);
-                      return (
-                        <QuestionFourStepCard
-                          key={q.id}
-                          question={q}
-                          index={originalIdx}
-                          totalQuestions={currentQuestions.length}
-                          onUpdate={handleUpdateQuestion}
-                          onDelete={handleDeleteQuestion}
-                          onMove={handleMoveQuestion}
-                          onCopy={handleCopyQuestion}
-                          passageText={testMode === 'full_test' ? (passages[`p${q.passageRef || 1}` as keyof typeof passages] || passageText) : passageText}
-                          testName={testName}
-                          isAutoEnriching={enrichingQuestionIds.includes(q.id)}
-                          isCollapsed={!expandedQuestionIds.has(q.id)}
-                          onToggleCollapse={() => toggleQuestionCollapse(q.id)}
-                        />
-                      );
-                    })}
-                </div>
-              )}
-
-
-            </div>
-
-              <div className="ui-actions-card ui-actions-card--step5 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col gap-3 shadow-2xs">
+              <div className="ui-actions-card bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between flex-wrap gap-3 shadow-2xs">
+                <h3 className="ui-actions-title text-base font-bold text-slate-900 leading-snug">
+                  Xem lại số liệu rồi lưu đề vào hệ thống
+                </h3>
                 <div className="flex items-center gap-4 text-sm font-semibold text-slate-700 flex-wrap">
                   <span>
                     <strong className="text-blue-700 font-mono font-black">{currentQuestions.length}</strong> câu sai
@@ -2624,7 +2401,6 @@ export default function App() {
                   </button>
                 </div>
               </div>
-            </div>
 
 
           </div>
