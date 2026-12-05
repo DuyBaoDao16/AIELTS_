@@ -50,6 +50,8 @@ interface Props {
   onNew: () => void;
   onSave: (isDraft: boolean) => void;
   onGrade: () => void;
+  isGrading?: boolean;
+  gradingError?: string | null;
   quickCheck: WritingQuickCheck | null;
   onDismissQuickCheck: () => void;
   onOpenEstimator: () => void;
@@ -81,6 +83,8 @@ export const WritingWorkspace: React.FC<Props> = ({
   onNew,
   onSave,
   onGrade,
+  isGrading = false,
+  gradingError = null,
   quickCheck,
   onDismissQuickCheck,
   onOpenEstimator,
@@ -350,8 +354,9 @@ export const WritingWorkspace: React.FC<Props> = ({
           <div className="flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3.5 py-3 text-xs leading-relaxed text-blue-900">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
             <span>
-              Task 1 lưu <strong>đề bài + ảnh số liệu + bài viết</strong>. Phần chấm điểm AI chi tiết sẽ
-              được bật sau; hiện tại bạn có thể tự ước lượng band theo 4 tiêu chí.
+              Task 1 lưu <strong>đề bài + ảnh số liệu + bài viết</strong>. AI chấm Task 1 theo{' '}
+              <strong>Overview</strong> (độ rõ &amp; chính xác), <strong>chọn lọc đặc điểm chính</strong> và{' '}
+              <strong>mô tả số liệu &amp; so sánh</strong>, kèm band TA, CC, LR, GRA.
             </span>
           </div>
         </section>
@@ -409,10 +414,13 @@ export const WritingWorkspace: React.FC<Props> = ({
             <div className="flex items-start gap-2.5">
               <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
               <div>
-                <h3 className="text-sm font-extrabold text-amber-950">Đã ghi nhận bài Writing</h3>
+                <h3 className="text-sm font-extrabold text-amber-950">
+                  {isGrading ? 'AI đang chấm bài Writing…' : 'Đã ghi nhận bài Writing'}
+                </h3>
                 <p className="mt-1 text-xs leading-relaxed text-amber-900">
-                  Hệ thống đã lưu bài của bạn. Phần chấm điểm AI chi tiết sẽ được bật sau; hiện tại bạn có
-                  thể tự ước lượng band theo 4 tiêu chí.
+                  {isGrading
+                    ? 'Hệ thống đang phân tích bài viết theo 4 tiêu chí IELTS. Kết quả chi tiết sẽ hiển thị ngay bên dưới.'
+                    : 'Hệ thống đã lưu bài của bạn. Kết quả chấm AI chi tiết được hiển thị bên dưới nếu đã chấm; bạn cũng có thể tự ước lượng band theo 4 tiêu chí.'}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2 text-[11px] font-bold">
                   <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-white px-2 py-1 text-amber-900">
@@ -454,6 +462,13 @@ export const WritingWorkspace: React.FC<Props> = ({
         </section>
       )}
 
+      {gradingError && (
+        <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold leading-relaxed text-rose-700">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{gradingError}</span>
+        </div>
+      )}
+
       <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="text-xs leading-relaxed text-slate-500">
           {hasText(task1Prompt) || hasText(task1Essay) || hasText(task2Prompt) || hasText(task2Essay)
@@ -472,10 +487,15 @@ export const WritingWorkspace: React.FC<Props> = ({
           <button
             type="button"
             onClick={onGrade}
-            className="dm-btn dm-btn-primary shrink-0 px-6 py-3 text-sm font-black"
+            disabled={isGrading}
+            className="dm-btn dm-btn-primary shrink-0 px-6 py-3 text-sm font-black disabled:cursor-wait disabled:opacity-70"
           >
-            <Sparkles className="h-4 w-4 text-amber-300" />
-            <span>Chấm bài Writing</span>
+            {isGrading ? (
+              <Loader2 className="h-4 w-4 animate-spin text-amber-300" />
+            ) : (
+              <Sparkles className="h-4 w-4 text-amber-300" />
+            )}
+            <span>{isGrading ? 'AI đang chấm…' : 'Chấm bài Writing'}</span>
           </button>
         </div>
       </section>

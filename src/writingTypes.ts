@@ -13,6 +13,8 @@ export interface WritingTest {
   /** Band tổng do tính năng chấm bài ghi lại (để trống khi chưa chấm). */
   band?: number;
   feedback?: string;
+  /** Kết quả chấm chi tiết của AI (4 tiêu chí + gợi ý từ vựng/ngữ pháp). */
+  aiFeedback?: WritingAiFeedback | null;
   isDraft: boolean;
   createdAt: string;
   updatedAt: string;
@@ -23,6 +25,63 @@ export interface WritingCriteriaScores {
   coherence: number;
   lexical: number;
   grammar: number;
+}
+
+/** Nhận xét chi tiết của AI cho một tiêu chí chấm Writing. */
+export interface WritingCriterionFeedback {
+  band: number;
+  summary: string;
+  strengths: string[];
+  improvements: string[];
+  evidence: string;
+}
+
+/** Phân tích một trọng tâm riêng của Task 1 (overview, main features, data comparisons). */
+export interface WritingFocusFeedback {
+  band: number;
+  verdict: string;
+  suggestion: string;
+}
+
+export interface WritingLanguageUpgrade {
+  original: string;
+  upgrade: string;
+  reason: string;
+}
+
+export interface WritingGrammarCorrection {
+  original: string;
+  corrected: string;
+  explanation: string;
+}
+
+export interface WritingTaskFeedbackBase {
+  band: number;
+  wordCount: number;
+  criteria: Record<keyof WritingCriteriaScores, WritingCriterionFeedback>;
+  vocabularyUpgrades: WritingLanguageUpgrade[];
+  grammarCorrections: WritingGrammarCorrection[];
+  examinerSummary: string;
+  actionPlan: string[];
+}
+
+export interface WritingTask1Feedback extends WritingTaskFeedbackBase {
+  task: 'task1';
+  overview: WritingFocusFeedback;
+  mainFeatures: WritingFocusFeedback;
+  dataComparisons: WritingFocusFeedback;
+}
+
+export interface WritingTask2Feedback extends WritingTaskFeedbackBase {
+  task: 'task2';
+  academicToneNotes: string[];
+}
+
+export interface WritingAiFeedback {
+  overallBand: number;
+  task1?: WritingTask1Feedback | null;
+  task2?: WritingTask2Feedback | null;
+  gradedAt: string;
 }
 
 export const WRITING_TASK1_MIN_WORDS = 150;

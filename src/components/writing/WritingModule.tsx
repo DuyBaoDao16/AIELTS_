@@ -1,16 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import { UserProfile } from '../../types';
-import { WritingTaskId, WritingTest, countWritingWords } from '../../writingTypes';
+import { WritingAiFeedback, WritingTaskId, WritingTest, countWritingWords } from '../../writingTypes';
 import { useAuth } from '../../context/AuthContext';
 import { useUserData } from '../../context/UserDataContext';
 import { compressImage } from '../../utils/imageCompressor';
+import { parseApiResponse } from '../../utils/geminiResilience';
 import { ConfirmModal } from '../ConfirmModal';
 import { WritingWorkspace, WritingQuickCheck } from './WritingWorkspace';
 import { WritingHomeView } from './WritingHomeView';
 import { WritingListView } from './WritingListView';
 import { WritingEstimatorView } from './WritingEstimatorView';
 import { WritingRoadmapView } from './WritingRoadmapView';
+import { WritingFeedbackView } from './WritingFeedbackView';
 
 interface Props {
   activeTab?: string;
@@ -89,6 +91,9 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
   const [task2Essay, setTask2Essay] = useState('');
   const [isProcessingImages, setIsProcessingImages] = useState(false);
   const [quickCheck, setQuickCheck] = useState<WritingQuickCheck | null>(null);
+  const [aiFeedback, setAiFeedback] = useState<WritingAiFeedback | null>(null);
+  const [isGrading, setIsGrading] = useState(false);
+  const [gradingError, setGradingError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<WritingTest | null>(null);
   const loadedDraftKeyRef = useRef('');
@@ -105,6 +110,8 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
     setTask2Prompt(snapshot.task2Prompt);
     setTask2Essay(snapshot.task2Essay);
     setQuickCheck(null);
+    setAiFeedback(null);
+    setGradingError(null);
     loadedDraftKeyRef.current = DRAFT_KEY;
   }, [DRAFT_KEY]);
 
@@ -152,6 +159,8 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
     setTask2Prompt(snapshot.task2Prompt);
     setTask2Essay(snapshot.task2Essay);
     setQuickCheck(null);
+    setAiFeedback(null);
+    setGradingError(null);
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch {
@@ -176,6 +185,8 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
     setTask2Prompt(test.task2Prompt);
     setTask2Essay(test.task2Essay);
     setQuickCheck(null);
+    setAiFeedback(test.aiFeedback || null);
+    setGradingError(null);
     setActiveTab('writing-input');
   };
 
@@ -206,6 +217,7 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
       task2Essay,
       band: existing?.band,
       feedback: existing?.feedback,
+      aiFeedback: existing?.aiFeedback ?? null,
       isDraft,
       createdAt: existing?.createdAt || now,
       updatedAt: now,
@@ -222,7 +234,14 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
     if (saved) setToast(isDraft ? 'Đã lưu bản nháp Writing.' : 'Đã lưu bài Writing.');
   };
 
-  const handleGrade = () => {
+  const buildFeedbackSummary = (feedback: WritingAiFeedback): string => {
+    const lines = [`Overall Band ${feedback.overallBand.toFixed(1)}`];
+    if (feedback.task1) lines.push(`Task 1 (Band ${feedback.task1.band.toFixed(1)}): ${feedback.task1.examinerSummary}`);
+    if (feedback.task2) lines.push(`Task 2 (Band ${feedback.task2.band.toFixed(1)}): ${feedback.task2.examinerSummary}`);
+    return lines.join('\n');
+  };
+
+  const handleGrade = async () => {
     const hasTask1 =
       task1Prompt.trim().length > 0 || task1Images.length > 0 || task1Essay.trim().length > 0;
     const hasTask2 = task2Prompt.trim().length > 0 || task2Essay.trim().length > 0;
@@ -230,8 +249,17 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
       setToast('Hãy nhập đề hoặc bài viết trước khi chấm.');
       return;
     }
+    if (countWritingWords(task1Essay) === 0 && countWritingWords(task2Essay) === 0) {
+      setToast('Hãy nhập bài viết Task 1 hoặc Task 2 để AI chấm.');
+      return;
+    }
+
     const saved = persistWorkspace(false);
     if (!saved) return;
+    const savedId = saved.id;
+
+    setIsGrading(true);
+    setGradingError(null);
     setQuickCheck({
       hasTask1,
       hasTask2,
@@ -239,7 +267,51 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
       task1Words: countWritingWords(task1Essay),
       task2Words: countWritingWords(task2Essay),
     });
-    setToast('Đã ghi nhận bài Writing. Bạn có thể tự ước lượng band theo 4 tiêu chí.');
+
+    try {
+      const res = await fetch('/api/gemini/grade-writing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          task1Prompt,
+          task1Essay,
+          task1Images,
+          task2Prompt,
+          task2Essay,
+        }),
+      });
+      const json = await parseApiResponse(res);
+      if (!json.success || !json.data) {
+        throw new Error(json.error || 'Không thể chấm bài Writing. Vui lòng thử lại.');
+      }
+
+      const feedback = json.data as WritingAiFeedback;
+      setAiFeedback(feedback);
+      setWritingTests((prev) =>
+        prev.map((item) =>
+          item.id === savedId
+            ? {
+                ...item,
+                band: feedback.overallBand,
+                aiFeedback: feedback,
+                feedback: buildFeedbackSummary(feedback),
+                updatedAt: new Date().toISOString(),
+              }
+            : item
+        )
+      );
+      setToast(
+        json.partialError
+          ? `Đã chấm xong một phần bài Writing. ${json.partialError}`
+          : 'AI đã chấm xong bài Writing.'
+      );
+    } catch (error: any) {
+      const message = error?.message || 'Lỗi khi chấm bài Writing. Vui lòng thử lại.';
+      setGradingError(message);
+      setToast(message);
+    } finally {
+      setIsGrading(false);
+    }
   };
 
   const addImages = async (files: FileList | File[] | null) => {
@@ -353,10 +425,20 @@ export const WritingModule: React.FC<Props> = ({ activeTab: externalActiveTab, s
         onNew={handleNew}
         onSave={handleSave}
         onGrade={handleGrade}
+        isGrading={isGrading}
+        gradingError={gradingError}
         quickCheck={quickCheck}
         onDismissQuickCheck={() => setQuickCheck(null)}
         onOpenEstimator={() => setActiveTab('writing-estimator')}
       />
+      {aiFeedback && (
+        <WritingFeedbackView
+          feedback={aiFeedback}
+          onClose={() => setAiFeedback(null)}
+          onRegrade={handleGrade}
+          isGrading={isGrading}
+        />
+      )}
       {toast && <WritingToast message={toast} onClose={() => setToast(null)} />}
     </>
   );

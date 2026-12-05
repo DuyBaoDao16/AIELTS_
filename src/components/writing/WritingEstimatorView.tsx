@@ -245,8 +245,7 @@ export const WritingEstimatorView: React.FC<Props> = ({ tests, profile, onGoWork
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
         <span>
           Đây là công cụ <strong>tự đánh giá</strong> để luyện phản xạ với 4 tiêu chí, không phải điểm chấm
-          chính thức. Khi tính năng chấm bài AI được bật, band sẽ được đối chiếu với nhận xét chi tiết của
-          giám khảo.
+          chính thức. Bạn có thể đối chiếu band tự chọn với kết quả chấm AI chi tiết trong workspace Writing.
         </span>
       </div>
     </div>
