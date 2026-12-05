@@ -161,10 +161,11 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 pb-12">
-      {/* Top filter & navigation bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-        <div className="flex items-center gap-2 flex-wrap">
+    <div className="w-full max-w-[1500px] mx-auto pb-12">
+      <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
+      {/* Top filter & navigation bar — cột trái */}
+      <div className="flex flex-wrap items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs lg:flex-col lg:items-stretch lg:sticky lg:top-4">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-start">
           <select
             value={selectedType}
             onChange={(e) => {
@@ -172,7 +173,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
               setCurrentIndex(0);
               setIsRevealed(false);
             }}
-            className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
+            className="w-56 max-w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
           >
             <option value="all">Tất cả dạng câu hỏi</option>
             {QUESTION_TYPES.map((qt) => (
@@ -189,7 +190,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
               setCurrentIndex(0);
               setIsRevealed(false);
             }}
-            className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
+            className="w-56 max-w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium"
           >
             <option value="all">Tất cả mã lỗi (Taxonomy v8.0)</option>
             {ERROR_GROUPS.map((grp) => (
@@ -223,7 +224,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
         </button>
 
         {/* Prev / Next controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
           <span className="text-xs text-slate-500 font-mono font-semibold px-2">
             Thẻ {pool.length > 0 ? (currentIndex % pool.length) + 1 : 0} / {pool.length}
           </span>
@@ -252,13 +253,14 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
         </div>
       </div>
 
-      {/* Flashcard container */}
+      {/* Flashcard container — ô câu hỏi bên phải, mở rộng hết bề ngang còn lại */}
+      <div className="min-w-0 w-full">
       {!currentCard ? (
         <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-400 text-sm">
           Chưa có câu sai nào khớp bộ lọc ôn tập. Hãy chuyển bộ lọc hoặc quét thêm đề!
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm relative transition-all">
+        <div className="w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm relative transition-all">
           {/* Card Header */}
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap gap-2">
             <div className="flex items-center gap-2">
@@ -276,16 +278,18 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
 
           {/* Question Prompt */}
           <div className="space-y-4">
-            {currentCard.qText && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-medium leading-relaxed">
-                <span className="text-xs font-bold text-slate-500 block mb-1">Nội dung câu hỏi:</span>
-                {currentCard.qText}
-              </div>
-            )}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-base text-slate-900 font-medium leading-relaxed">
+              <span className="text-sm font-bold text-slate-500 block mb-1">Nội dung câu hỏi:</span>
+              {currentCard.qText?.trim() ? (
+                currentCard.qText
+              ) : (
+                <span className="text-slate-500 italic">Câu này chưa có nội dung câu hỏi được lưu — hãy đối chiếu đáp án bên dưới.</span>
+              )}
+            </div>
 
             {currentCard.pText && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 italic leading-relaxed">
-                <span className="text-[11px] font-bold text-slate-500 block mb-1 not-italic">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-[15px] sm:text-base text-slate-700 italic leading-relaxed">
+                <span className="text-sm font-bold text-slate-500 block mb-1 not-italic">
                   Đoạn văn liên quan:
                 </span>
                 "{currentCard.pText}"
@@ -293,28 +297,28 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
             )}
 
             {/* Answer Display */}
-            <div className="grid grid-cols-2 gap-3 font-mono text-xs">
+            <div className="grid grid-cols-2 gap-3 font-mono text-sm">
               <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
-                <span className="text-[10px] text-rose-600 font-bold block">❌ Bạn từng chọn:</span>
-                <span className="font-bold text-sm">{currentCard.userAns || 'Chưa rõ'}</span>
+                <span className="text-xs text-rose-600 font-bold block">✕ Bạn từng chọn:</span>
+                <span className="font-bold text-base sm:text-lg">{currentCard.userAns || 'Chưa rõ'}</span>
               </div>
               <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-                <span className="text-[10px] text-emerald-600 font-bold block">✅ Đáp án đúng:</span>
-                <span className="font-bold text-sm">{currentCard.correctAns || 'Chưa rõ'}</span>
+                <span className="text-xs text-emerald-600 font-bold block">✅ Đáp án đúng:</span>
+                <span className="font-bold text-base sm:text-lg">{currentCard.correctAns || 'Chưa rõ'}</span>
               </div>
             </div>
 
             {/* Hidden / Revealed Section */}
             {!isRevealed ? (
               <div className="text-center py-6 border-t border-dashed border-slate-200 space-y-3">
-                <div className="text-xs text-slate-600 flex items-center justify-center gap-1.5 font-medium">
+                <div className="text-sm text-slate-600 flex items-center justify-center gap-1.5 font-medium">
                   <HelpCircle className="w-4 h-4 text-amber-500" />
                   <span>Hãy nhớ lại: <strong>Bẫy nhận thức nào đã khiến bạn chọn sai câu này?</strong></span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsRevealed(true)}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs inline-flex items-center gap-2 transition-all cursor-pointer"
+                  className="px-6 py-3 rounded-xl text-sm font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs inline-flex items-center gap-2 transition-all cursor-pointer"
                 >
                   <Eye className="w-4 h-4 text-blue-600" />
                   <span>Lật Thẻ Xem Nhận Xét HLV & Bài Học (Phím Space)</span>
@@ -324,7 +328,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
               <div className="space-y-4 pt-3 border-t border-slate-100 animate-in fade-in duration-200">
                 {/* Error Tags */}
                 <div>
-                  <span className="text-[11px] text-slate-500 font-bold block mb-1">Mã lỗi xác định:</span>
+                  <span className="text-xs text-slate-500 font-bold block mb-1">Mã lỗi xác định:</span>
                   <div className="flex flex-wrap gap-1.5">
                     {Object.keys(currentCard.errors || {}).map((code) => {
                       const def = getErrorTypeMeta(code);
@@ -344,11 +348,11 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
                 {/* AI Coach Feedback (Integrated into Flashcard) */}
                 {currentCard.coachFeedback ? (
                   <div className="p-4 sm:p-5 rounded-xl bg-gradient-to-br from-emerald-50 via-teal-50/50 to-emerald-50 border border-emerald-300 text-emerald-950 shadow-2xs space-y-2">
-                    <strong className="text-emerald-900 text-sm flex items-center gap-1.5 font-bold">
+                    <strong className="text-emerald-900 text-base flex items-center gap-1.5 font-bold">
                       <Sparkles className="w-4 h-4 text-emerald-600" />
                       Nhận Xét Tinh Chỉnh Từ Huấn Luyện Viên AI:
                     </strong>
-                    <FormattedProse text={currentCard.coachFeedback} className="text-[14px] text-slate-800 font-medium" />
+                    <FormattedProse text={currentCard.coachFeedback} className="text-[15px] sm:text-base text-slate-800 font-medium" />
                   </div>
                 ) : (
                   <div className="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-between gap-3 flex-wrap">
@@ -375,7 +379,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
                 {currentCard.analysis && (
                   <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 space-y-2">
                     <strong className="text-blue-700 block text-sm">🔍 Phân tích đáp án & bẫy sai:</strong>
-                    <FormattedProse text={currentCard.analysis} className="text-[14px] text-slate-800" />
+                    <FormattedProse text={currentCard.analysis} className="text-[15px] sm:text-base text-slate-800" />
                   </div>
                 )}
 
@@ -389,7 +393,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
                     <div className="space-y-2.5">
                       {(currentCard.counterArguments || currentCard.aiAnalysis?.counterArguments || []).map((ca, idx) => (
                         <div key={idx} className="p-3.5 rounded-xl bg-white border border-rose-200/80 space-y-2">
-                          <div className="text-[14px] text-rose-950 font-semibold leading-relaxed">
+                          <div className="text-[15px] sm:text-base text-rose-950 font-semibold leading-relaxed">
                             <span className="inline-block px-2 py-0.5 mr-1.5 rounded bg-rose-100 text-rose-800 text-xs font-extrabold">
                               Nếu định cãi #{idx + 1}
                             </span>
@@ -397,7 +401,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
                           </div>
                           <div className="pl-3 border-l-[3px] border-emerald-500">
                             <strong className="text-emerald-700 text-xs block mb-0.5">↳ Đáp trả:</strong>
-                            <FormattedProse text={ca.rebuttal} className="text-[14px] text-slate-800" />
+                            <FormattedProse text={ca.rebuttal} className="text-[15px] sm:text-base text-slate-800" />
                           </div>
                         </div>
                       ))}
@@ -412,7 +416,7 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
                       <MessageSquare className="w-4 h-4 text-indigo-600" />
                       Tóm Tắt Cuộc Tranh Luận & Giải Đáp Riêng Của Bạn:
                     </strong>
-                    <div className="space-y-2 text-[14px] leading-relaxed">
+                    <div className="space-y-2 text-[15px] sm:text-base leading-relaxed">
                       <div className="p-3 rounded-lg bg-white border border-indigo-200/80">
                         <strong className="text-indigo-800">🗣️ Bạn từng thắc mắc / phản biện:</strong>{' '}
                         <span className="text-slate-800">{currentCard.debateSummary.userArguments}</span>
@@ -465,6 +469,8 @@ export const ReviewFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuestion,
           </div>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 };

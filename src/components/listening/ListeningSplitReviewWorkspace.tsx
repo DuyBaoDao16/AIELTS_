@@ -251,7 +251,7 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
     try {
       const result = await reAnalyzeSingleListeningQuestionApi(activeQuestion, activePartTranscript, testName, testImages);
       if (result.ok) onUpdateQuestion(result.updated);
-      else setReAnalyzeError(result.error);
+      else setReAnalyzeError('error' in result ? result.error : 'Phân tích lại thất bại.');
     } finally {
       setIsReAnalyzingActive(false);
     }
@@ -710,7 +710,7 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
                 {rightTab === 'explanation' ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2 pt-1">
-                      <h3 className="text-[13px] font-bold text-slate-800">Giải thích chi tiết &amp; Phân tích 4 bước</h3>
+                      <h3 className="text-[15px] font-bold text-slate-800">Giải thích chi tiết &amp; Phân tích 4 bước</h3>
                       <button type="button" role="switch" aria-checked={locateEvidence} onClick={() => setLocateEvidence((v) => !v)} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 whitespace-nowrap shrink-0 cursor-pointer transition-colors">
                         <span className="whitespace-nowrap">Định vị đáp án</span>
                         <span className={`w-8 h-4.5 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${locateEvidence ? 'bg-emerald-600 justify-end' : 'bg-slate-300 justify-start'}`}><span className="w-3.5 h-3.5 rounded-full bg-white shadow-2xs" /></span>
@@ -719,69 +719,44 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
 
                     <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xs">
                       <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
-                        <div className="flex items-center gap-2 font-bold text-slate-900"><span className="text-blue-600 font-mono">≡</span><span>Tín hiệu nghe</span><span className="text-slate-300">|</span><span className="text-slate-500 font-medium">So sánh câu hỏi & transcript</span></div>
+                        <div className="flex items-center gap-2 font-bold text-slate-900"><span className="text-blue-600 font-mono">≡</span><span>Dẫn chứng nghe</span></div>
                         {locatedTranscript.matchedTurnId && locateEvidence && (
-                          <button type="button" onClick={() => { const container = leftScrollRef.current; const el = container?.querySelector(`[data-turn-id="${locatedTranscript.matchedTurnId}"]`) as HTMLElement | null; el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="text-xs font-bold text-emerald-700 hover:underline whitespace-nowrap shrink-0 cursor-pointer">Cuộn tới dẫn chứng ↗</button>
+                          <button type="button" onClick={() => { const container = leftScrollRef.current; const el = container?.querySelector(`[data-turn-id="${locatedTranscript.matchedTurnId}"]`) as HTMLElement | null; el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} className="text-xs font-bold text-emerald-700 hover:underline whitespace-nowrap shrink-0 cursor-pointer">Cuộn tới transcript ↗</button>
                         )}
                       </div>
-                      {signalPairs.length > 0 && (
-                        <div className="space-y-2 pt-1">
-                          <div className="flex flex-wrap gap-2.5">
-                            {signalPairs.map((pair, pIdx) => (
-                              <div key={pIdx} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs flex-wrap">
-                                <span className="px-2 py-0.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 font-semibold">{pair.qPhrase}</span>
-                                <span className="font-mono font-bold text-slate-500">{pair.relation}</span>
-                                <span className="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 font-semibold">{pair.pPhrase}</span>
-                                {pair.note && <span className="text-[11px] text-slate-500 ml-0.5">({pair.note})</span>}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      <div className="text-[13.5px] text-slate-800 leading-relaxed">
+                      <div className="text-[15px] sm:text-base text-slate-800 leading-relaxed">
                         <span className="font-bold text-slate-900 mr-1.5">Question:</span>
                         {splitTextHighlightSegments(sanitizeBlankPlaceholder(activeQuestion.qText), kwQText).map((seg, i) => seg.highlightIndex !== null ? <mark key={i} className={KEYWORD_HIGHLIGHT_STYLES[seg.highlightIndex % KEYWORD_HIGHLIGHT_STYLES.length]}>{seg.text}</mark> : <span key={i}>{seg.text}</span>)}
                       </div>
                       {(evidenceQuote || locatedTranscript.matchedTurnId) && (
                         <div className="rounded-xl border border-amber-200 bg-amber-50/55 p-3.5 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold text-amber-900">Dẫn chứng transcript</span>
-                            {locatedTranscript.matchedTurnId && locateEvidence && <span className="text-[11px] font-bold text-amber-700">Đã highlight bên trái</span>}
+                            <span className="text-sm font-bold text-amber-900">Dẫn chứng transcript</span>
+                            {locatedTranscript.matchedTurnId && locateEvidence && <span className="text-xs font-bold text-amber-700">Đã highlight bên trái</span>}
                           </div>
-                          <p className="text-[13px] text-slate-800 leading-relaxed whitespace-pre-line">
+                          <p className="text-[15px] text-slate-800 leading-relaxed whitespace-pre-line">
                             "{(locatedTranscript.turns.find((t) => t.id === locatedTranscript.matchedTurnId)?.text) || evidenceQuote || 'Chưa có dẫn chứng transcript.'}"
                           </p>
                         </div>
                       )}
                     </div>
 
-                    {reAnalyzeError && <div className="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-xs font-medium">{reAnalyzeError}</div>}
-
-                    <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                      <h4 className="text-sm font-extrabold text-slate-900">Phân tích 4 bước</h4>
-                      <div className="space-y-3 text-[13.5px] text-slate-800 leading-relaxed">
-                        {activeQuestion.aiDetailed?.step1_correctExplanation && <div><div className="text-xs font-bold text-emerald-700 mb-1">1. Vì sao đáp án đúng</div><p className="whitespace-pre-line">{activeQuestion.aiDetailed.step1_correctExplanation}</p></div>}
-                        {activeQuestion.aiDetailed?.step2_distractorTrap && <div className="pt-2 border-t border-slate-100"><div className="text-xs font-bold text-rose-700 mb-1">2. Bẫy / distractor</div><p className="whitespace-pre-line">{activeQuestion.aiDetailed.step2_distractorTrap}</p></div>}
-                        {activeQuestion.aiDetailed?.step3_cognitiveDiagnosis && <div className="pt-2 border-t border-slate-100"><div className="text-xs font-bold text-blue-700 mb-1">3. Chẩn đoán nhận thức</div><p className="whitespace-pre-line">{activeQuestion.aiDetailed.step3_cognitiveDiagnosis}</p></div>}
-                        {activeQuestion.aiDetailed?.step4_actionableRule && <div className="pt-2 border-t border-slate-100"><div className="text-xs font-bold text-amber-700 mb-1">4. Quy tắc hành động</div><p className="whitespace-pre-line">{activeQuestion.aiDetailed.step4_actionableRule}</p></div>}
-                        {!activeQuestion.aiDetailed?.step1_correctExplanation && !activeQuestion.aiDetailed?.step2_distractorTrap && !activeQuestion.aiDetailed?.step3_cognitiveDiagnosis && !activeQuestion.aiDetailed?.step4_actionableRule && (
-                          <p className="text-slate-500 italic">Chưa có phân tích 4 bước. Bấm "Phân tích lại" để AI tạo phân tích.</p>
-                        )}
-                      </div>
-                    </div>
-
-                    {activeTraps.length > 0 && (
-                      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xs">
-                        <h4 className="text-sm font-extrabold text-slate-900">Cú lừa Examiner</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {activeTraps.map((tr, i) => {
-                            const meta = getListeningTrapMeta(tr.code);
-                            return <span key={`${tr.code}-${i}`} className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 text-purple-900 border border-purple-200" title={tr.evidence || meta.name}><span className="font-mono mr-1">{meta.code}</span>{meta.name}</span>;
-                          })}
-                        </div>
-                        {primaryTrapMeta && <p className="text-xs text-slate-600">{primaryTrapMeta.groupLabel} · {primaryTrapMeta.name}</p>}
-                      </div>
-                    )}
+                    <ListeningQuestionCard
+                      key={activeQuestion.id}
+                      variant="embedded"
+                      question={activeQuestion}
+                      index={activeIndex}
+                      totalQuestions={questions.length}
+                      onUpdate={onUpdateQuestion}
+                      onDelete={onDeleteQuestion}
+                      onMove={() => {}}
+                      onCopy={onCopyQuestion}
+                      fullTranscript={activePartTranscript}
+                      testName={testName}
+                      isAutoEnriching={enrichingQuestionIds.includes(activeQuestion.id)}
+                      externalAnalyzing={isReAnalyzingActive}
+                      externalAnalyzeError={reAnalyzeError}
+                    />
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -791,13 +766,13 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
                         <div className="space-y-2">
                           {(activeQuestion.aiDetailed?.vocabulary || []).map((v, i) => (
                             <div key={i} className="p-3 rounded-xl border border-slate-200 bg-slate-50/70">
-                              <div className="font-bold text-slate-900 text-sm">{v.word}</div>
-                              {v.meaning && <div className="text-xs text-slate-700 mt-0.5">{v.meaning}</div>}
-                              {v.synonym && <div className="text-xs text-slate-500 mt-1 italic">Synonym: {v.synonym}</div>}
+                              <div className="font-bold text-slate-900 text-base">{v.word}</div>
+                              {v.meaning && <div className="text-sm text-slate-700 mt-0.5">{v.meaning}</div>}
+                              {v.synonym && <div className="text-sm text-slate-500 mt-1 italic">Synonym: {v.synonym}</div>}
                             </div>
                           ))}
                         </div>
-                      ) : <p className="text-sm text-slate-500 italic">Chưa có danh sách từ vựng cho câu này.</p>}
+                      ) : <p className="text-base text-slate-500 italic">Chưa có danh sách từ vựng cho câu này.</p>}
                     </div>
                   </div>
                 )}

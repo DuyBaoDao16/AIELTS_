@@ -211,7 +211,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
 
   const activePassageText = emptyPassageView
     ? testMode === 'full_test'
-      ? passages[`p${emptyPassageView}` as keyof typeof passages] || ''
+      ? passages[`p${emptyPassageView}` as keyof typeof passages] || passageText
       : passageText
     : activeQuestion
     ? resolveQuestionPassageText(activeQuestion, testMode, passageText, passages)
@@ -282,7 +282,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
       if (result.ok) {
         onUpdateQuestion(result.updated);
       } else {
-        setReAnalyzeError(result.error);
+        setReAnalyzeError('error' in result ? result.error : 'Phân tích lại thất bại.');
       }
     } finally {
       setIsReAnalyzingActive(false);
@@ -911,6 +911,14 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
                       })}
                     </p>
                   ))}
+                </div>
+              </article>
+            ) : activePassageText.trim() ? (
+              <article>
+                <div className="sp-kicker">{testMode === 'full_test' ? `PASSAGE ${activePassageRef}` : 'BÀI ĐỌC'}</div>
+                <h2>{`Reading Passage ${activePassageRef}`}</h2>
+                <div className={passageFontSizeClass} style={{ whiteSpace: 'pre-wrap' }}>
+                  {activePassageText}
                 </div>
               </article>
             ) : (

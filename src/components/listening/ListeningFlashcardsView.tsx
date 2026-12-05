@@ -18,6 +18,7 @@ import {
   mergeEnrichedListeningAnalysis,
 } from '../../utils/listeningAnalysisUtils';
 import { playConversationalListeningAudio, stopAllListeningAudio } from '../../utils/ttsPlayer';
+import { parseListeningTranscriptForTTS } from '../../utils/listeningAnalysisUtils';
 import { FormattedProse } from '../FormattedProse';
 import {
   Eye,
@@ -50,6 +51,7 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loadingCoachId, setLoadingCoachId] = useState<string | null>(null);
   const [audioStatus, setAudioStatus] = useState<'idle' | 'loading' | 'playing'>('idle');
+  const [playbackRatio, setPlaybackRatio] = useState(0);
 
   const pool: Array<ListeningQuestion & { testId: string; testName: string; testDate: string }> = [];
   tests.forEach((t) => {
@@ -68,9 +70,9 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
 
   useEffect(() => () => { stopAllListeningAudio(); }, []);
 
-  const handleNext = () => { stopAllListeningAudio(); setAudioStatus('idle'); setIsRevealed(false); if (pool.length > 0) setCurrentIndex((prev) => (prev + 1) % pool.length); };
-  const handlePrev = () => { stopAllListeningAudio(); setAudioStatus('idle'); setIsRevealed(false); if (pool.length > 0) setCurrentIndex((prev) => (prev - 1 + pool.length) % pool.length); };
-  const handleShuffle = () => { stopAllListeningAudio(); setAudioStatus('idle'); setIsRevealed(false); if (pool.length > 1) setCurrentIndex(Math.floor(Math.random() * pool.length)); };
+  const handleNext = () => { stopAllListeningAudio(); setAudioStatus('idle'); setPlaybackRatio(0); setIsRevealed(false); if (pool.length > 0) setCurrentIndex((prev) => (prev + 1) % pool.length); };
+  const handlePrev = () => { stopAllListeningAudio(); setAudioStatus('idle'); setPlaybackRatio(0); setIsRevealed(false); if (pool.length > 0) setCurrentIndex((prev) => (prev - 1 + pool.length) % pool.length); };
+  const handleShuffle = () => { stopAllListeningAudio(); setAudioStatus('idle'); setPlaybackRatio(0); setIsRevealed(false); if (pool.length > 1) setCurrentIndex(Math.floor(Math.random() * pool.length)); };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -86,8 +88,9 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
 
   const handlePlaySnippet = (text: string) => {
     if (!text.trim()) return;
-    if (audioStatus === 'playing' || audioStatus === 'loading') { stopAllListeningAudio(); setAudioStatus('idle'); return; }
+    if (audioStatus === 'playing' || audioStatus === 'loading') { stopAllListeningAudio(); setAudioStatus('idle'); setPlaybackRatio(0); return; }
     setAudioStatus('loading');
+    setPlaybackRatio(0);
     playConversationalListeningAudio({
       text, accent: 'gb', playbackRate: 1.0,
       onStart: () => setAudioStatus('playing'),
@@ -127,14 +130,15 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5 pb-12">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
-        <div className="flex items-center gap-2 flex-wrap">
-          <select value={selectedType} onChange={(e) => { setSelectedType(e.target.value); setCurrentIndex(0); setIsRevealed(false); }} className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:bg-white focus:border-blue-500 font-medium">
+    <div className="w-full max-w-[1500px] mx-auto pb-12">
+      <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="flex flex-wrap items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs lg:flex-col lg:items-stretch lg:sticky lg:top-4">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-start">
+          <select value={selectedType} onChange={(e) => { setSelectedType(e.target.value); setCurrentIndex(0); setIsRevealed(false); }} className="w-56 max-w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium">
             <option value="all">Tất cả dạng câu hỏi</option>
             {LISTENING_QUESTION_TYPES.map((qt) => <option key={qt.code} value={qt.code}>{qt.name}</option>)}
           </select>
-          <select value={selectedCode} onChange={(e) => { setSelectedCode(e.target.value); setCurrentIndex(0); setIsRevealed(false); }} className="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:bg-white focus:border-blue-500 font-medium">
+          <select value={selectedCode} onChange={(e) => { setSelectedCode(e.target.value); setCurrentIndex(0); setIsRevealed(false); }} className="w-56 max-w-full bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:bg-white focus:border-blue-500 font-medium">
             <option value="all">Tất cả mã lỗi (A · B · P · S)</option>
             {LISTENING_ERROR_GROUPS.map((grp) => (
               <optgroup key={grp.id} label={grp.title}>
@@ -142,23 +146,25 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
               </optgroup>
             ))}
           </select>
-          <button type="button" onClick={handleShuffle} className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" title="Trộn thẻ ngẫu nhiên"><Shuffle className="w-4 h-4" /></button>
+          <button type="button" onClick={handleShuffle} className="p-2 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer" title="Trộn thẻ ngẫu nhiên"><Shuffle className="w-4 h-4" /></button>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-stretch">
           <span className="text-xs text-slate-500 font-mono font-semibold px-2">Thẻ {pool.length > 0 ? (currentIndex % pool.length) + 1 : 0} / {pool.length}</span>
           <button type="button" onClick={handlePrev} disabled={pool.length === 0} className="px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 flex items-center gap-1 shadow-2xs transition-all disabled:opacity-40 cursor-pointer" title="Quay lại câu trước (Phím ←)"><ChevronLeft className="w-3.5 h-3.5" /><span className="hidden sm:inline">Câu Trước</span></button>
           <button type="button" onClick={handleNext} disabled={pool.length === 0} className="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1 shadow-sm transition-all disabled:opacity-40 cursor-pointer" title="Chuyển câu tiếp theo (Phím →)"><span>Câu Tiếp</span><ChevronRight className="w-3.5 h-3.5" /></button>
         </div>
       </div>
 
+      {/* Ô câu hỏi bên phải, mở rộng hết bề ngang còn lại */}
+      <div className="min-w-0 w-full">
       {!currentCard ? (
         <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-400 text-sm space-y-2">
           <Headphones className="w-10 h-10 text-slate-300 mx-auto" />
           <p>Chưa có câu nghe sai nào khớp bộ lọc ôn tập. Hãy chuyển bộ lọc hoặc quét thêm đề!</p>
         </div>
       ) : (
-        <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm relative transition-all">
+        <div className="w-full bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 lg:p-10 shadow-sm relative transition-all">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap gap-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200 inline-flex items-center gap-1"><Headphones className="w-3.5 h-3.5" />Câu {currentCard.num}</span>
@@ -169,29 +175,69 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
           </div>
 
           <div className="space-y-4">
-            {currentCard.qText && <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 font-medium leading-relaxed whitespace-pre-line"><span className="text-xs font-bold text-slate-500 block mb-1">Nội dung câu hỏi:</span>{currentCard.qText}</div>}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-base text-slate-900 font-medium leading-relaxed whitespace-pre-line">
+              <span className="text-sm font-bold text-slate-500 block mb-1">Nội dung câu hỏi:</span>
+              {currentCard.qText?.trim() ? (
+                currentCard.qText
+              ) : (
+                <span className="text-slate-500 italic">Câu này chưa có nội dung câu hỏi được lưu — hãy nghe transcript đoạn băng bên dưới để đối chiếu đáp án.</span>
+              )}
+              {currentCard.options && currentCard.options.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  {currentCard.options.map((opt, i) => (
+                    <div key={i} className="text-sm text-slate-700">{opt.label ? `${opt.label}. ` : ''}{opt.text}</div>
+                  ))}
+                </div>
+              )}
+            </div>
             {currentCard.transcript && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[13px] text-slate-700 leading-relaxed space-y-2">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-[15px] sm:text-base text-slate-700 leading-relaxed space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Transcript đoạn nghe:</span>
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Transcript đoạn nghe:</span>
                   <button type="button" onClick={() => handlePlaySnippet(currentCard.transcript)} className={`px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${audioStatus === 'playing' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-blue-700 border-blue-200 hover:bg-blue-50'}`}>
                     {audioStatus === 'loading' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : audioStatus === 'playing' ? <Square className="w-3 h-3 fill-current" /> : <Volume2 className="w-3.5 h-3.5" />}
                     <span>{audioStatus === 'loading' ? 'Đang tạo audio...' : audioStatus === 'playing' ? 'Dừng' : 'Nghe đoạn băng'}</span>
                   </button>
                 </div>
-                <p className="italic whitespace-pre-line">"{currentCard.transcript}"</p>
+                {(() => {
+                  const lines = String(currentCard.transcript || '').split(/\n+/).map((l) => l.trim()).filter(Boolean);
+                  const total = lines.reduce((sum, l) => sum + Math.max(1, l.length), 0) || 1;
+                  let cum = 0;
+                  const activeIdx = audioStatus === 'idle' && playbackRatio === 0
+                    ? -1
+                    : lines.findIndex((l) => {
+                        cum += Math.max(1, l.length);
+                        return (cum / total) >= playbackRatio - 0.01;
+                      });
+                  return (
+                    <div className="space-y-1.5">
+                      {lines.length > 0 ? lines.map((line, idx) => {
+                        const isActive = activeIdx === idx && (audioStatus === 'playing' || audioStatus === 'loading' || playbackRatio > 0);
+                        const isPast = audioStatus !== 'idle' && activeIdx >= 0 && idx < activeIdx;
+                        return (
+                          <p
+                            key={idx}
+                            className={`whitespace-pre-line transition-all ${isActive ? 'font-extrabold text-slate-900 not-italic' : isPast ? 'text-slate-600 italic' : 'text-slate-700 italic'}`}
+                          >
+                            {line}
+                          </p>
+                        );
+                      }) : <p className="italic whitespace-pre-line">"{currentCard.transcript}"</p>}
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3 font-mono text-xs">
-              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><span className="text-[10px] text-rose-600 font-bold block">❌ Bạn từng chọn:</span><span className="font-bold text-sm">{currentCard.userAns || 'Chưa rõ'}</span></div>
-              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800"><span className="text-[10px] text-emerald-600 font-bold block">✅ Đáp án đúng:</span><span className="font-bold text-sm">{currentCard.correctAns || 'Chưa rõ'}</span></div>
+            <div className="grid grid-cols-2 gap-3 font-mono text-sm">
+              <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800"><span className="text-xs text-rose-600 font-bold block">✕ Bạn từng chọn:</span><span className="font-bold text-base sm:text-lg">{currentCard.userAns || 'Chưa rõ'}</span></div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800"><span className="text-xs text-emerald-600 font-bold block">✅ Đáp án đúng:</span><span className="font-bold text-base sm:text-lg">{currentCard.correctAns || 'Chưa rõ'}</span></div>
             </div>
 
             {!isRevealed ? (
               <div className="text-center py-6 border-t border-dashed border-slate-200 space-y-3">
-                <div className="text-xs text-slate-600 flex items-center justify-center gap-1.5 font-medium"><HelpCircle className="w-4 h-4 text-amber-500" /><span>Hãy nhớ lại: <strong>Bẫy âm thanh hay lỗ hổng nhận thức nào đã khiến bạn chọn sai câu này?</strong></span></div>
-                <button type="button" onClick={() => setIsRevealed(true)} className="px-6 py-2.5 rounded-xl text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs inline-flex items-center gap-2 transition-all cursor-pointer"><Eye className="w-4 h-4 text-blue-600" /><span>Lật Thẻ Xem Phản Biện & Bài Học (Phím Space)</span></button>
+                <div className="text-sm text-slate-600 flex items-center justify-center gap-1.5 font-medium"><HelpCircle className="w-4 h-4 text-amber-500" /><span>Hãy nhớ lại: <strong>Bẫy âm thanh hay lỗ hổng nhận thức nào đã khiến bạn chọn sai câu này?</strong></span></div>
+                <button type="button" onClick={() => setIsRevealed(true)} className="px-6 py-3 rounded-xl text-sm font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs inline-flex items-center gap-2 transition-all cursor-pointer"><Eye className="w-4 h-4 text-blue-600" /><span>Lật Thẻ Xem Phản Biện & Bài Học (Phím Space)</span></button>
               </div>
             ) : (
               <div className="space-y-4 pt-3 border-t border-slate-100 animate-in fade-in duration-200">
@@ -215,7 +261,7 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
                   </div>
                 ) : (
                   <div className="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 flex items-center justify-between gap-3 flex-wrap">
-                    <span className="text-xs sm:text-[13px] text-slate-500">Chưa có nhận xét riêng từ HLV AI cho câu này</span>
+                    <span className="text-xs sm:text-sm text-slate-500">Chưa có nhận xét riêng từ HLV AI cho câu này</span>
                     <button type="button" onClick={() => handleRequestFlashcardCoach(currentCard)} disabled={loadingCoachId === currentCard.id} className="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 shadow-2xs transition-all disabled:opacity-50 cursor-pointer">
                       {loadingCoachId === currentCard.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                       <span>{loadingCoachId === currentCard.id ? 'Đang phân tích...' : '⚡ Nhờ HLV AI nhận xét ngay'}</span>
@@ -271,6 +317,8 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
           </div>
         </div>
       )}
+      </div>
+      </div>
     </div>
   );
 };

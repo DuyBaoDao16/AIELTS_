@@ -220,12 +220,16 @@ html body #root .sp-root .sp-read h2{margin:6px 0 18px!important;padding-bottom:
 
 @media (max-width:1100px){.sp-strip-grid{grid-template-columns:1fr}}
 @media (max-width:900px){
-.sp-grip{display:none!important}.sp-main{grid-template-columns:1fr!important}
-.sp-top{flex-wrap:wrap;padding:8px 12px;gap:8px}.sp-title{order:3;flex-basis:100%}.sp-seg{display:inline-flex;margin-left:auto}.sp-band{display:none}
-.sp-main{padding:10px 12px}
+/* Mobile: scroll the whole split workspace as one natural page (no nested inner scroll). */
+.sp-root{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.sp-grip{display:none!important}
+.sp-main{grid-template-columns:1fr!important;flex:none;min-height:auto;overflow:visible;padding:10px 12px}
+.sp-pane{min-height:auto;overflow:visible}
+.sp-pane-body{overflow:visible;min-height:auto;max-height:none;padding:16px}
+.sp-top{flex-wrap:wrap;padding:8px 12px;gap:8px;position:sticky;top:0;z-index:5}.sp-title{order:3;flex-basis:100%}.sp-seg{display:inline-flex;margin-left:auto}.sp-band{display:none}
 .sp-mv-p .sp-pane-q,.sp-mv-q .sp-pane-p{display:none}
-.sp-pane-body{padding:16px}html body #root .sp-root .sp-read h2{font-size:22px!important}.sp-read p{font-size:15.5px}
-.sp-foot{flex-wrap:wrap;gap:8px;padding:8px 12px}.sp-where{display:none}.sp-dots{order:2;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sp-step{margin-left:auto}
+html body #root .sp-root .sp-read h2{font-size:22px!important}.sp-read p{font-size:15.5px}
+.sp-foot{flex-wrap:wrap;gap:8px;padding:8px 12px;position:sticky;bottom:0;z-index:5}.sp-where{display:none}.sp-dots{order:2;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sp-step{margin-left:auto}
 .sp-back{padding:8px 11px;font-size:12px}.sp-save{padding:9px 12px}.sp-seg button{padding:6px 10px}
 }
 @media (prefers-reduced-motion:reduce){.sp-root *,.sp-pcard,.sp-open-btn{transition:none!important}}

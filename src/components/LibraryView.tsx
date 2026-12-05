@@ -402,7 +402,7 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
 
                           {/* Question & Answer Details */}
                           {q.qText && (
-                            <div className="text-[13.5px] text-slate-800 mb-2.5 font-medium leading-relaxed">
+                            <div className="text-base text-slate-800 mb-2.5 font-medium leading-relaxed">
                               <strong className="text-slate-500 font-semibold mr-1">Câu hỏi:</strong>
                               <span>{q.qText}</span>
                             </div>
@@ -422,12 +422,12 @@ export const LibraryView: React.FC<Props> = ({ tests, onEditTest, onDeleteQuesti
                               {q.analysis && (
                                 <div className="bg-slate-50/80 p-3.5 rounded-lg border border-slate-200 space-y-1">
                                   <strong className="text-blue-700 block text-[13px]">🔍 Phân tích chi tiết:</strong>
-                                  <FormattedProse text={q.analysis} className="text-[13.5px] text-slate-700" />
+                                  <FormattedProse text={q.analysis} className="text-base text-slate-700" />
                                 </div>
                               )}
 
                               {q.debateSummary && (
-                                <div className="text-[13.5px] text-indigo-950 bg-indigo-50/70 p-3.5 rounded-lg border border-indigo-200 space-y-1.5 leading-relaxed">
+                                <div className="text-base text-indigo-950 bg-indigo-50/70 p-3.5 rounded-lg border border-indigo-200 space-y-1.5 leading-relaxed">
                                   <strong className="text-indigo-800 block text-[13px]">💬 Tóm tắt tranh luận đã lưu:</strong>
                                   <div><strong>Phản biện:</strong> {q.debateSummary.userArguments}</div>
                                   <div><strong>Chốt hạ:</strong> {q.debateSummary.finalClarification}</div>

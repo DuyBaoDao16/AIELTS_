@@ -18,6 +18,7 @@ import {
   getCanonicalListeningDetectedTraps,
 } from '../../utils/listeningAnalysisUtils';
 import { playConversationalListeningAudio, stopAllListeningAudio } from '../../utils/ttsPlayer';
+import { parseListeningTranscriptForTTS } from '../../utils/listeningAnalysisUtils';
 import { FormattedProse } from '../FormattedProse';
 import {
   Search,
@@ -50,6 +51,7 @@ export const ListeningLibraryView: React.FC<Props> = ({ tests, onDeleteQuestion,
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [playbackRatio, setPlaybackRatio] = useState(0);
   const [loadingAudioId, setLoadingAudioId] = useState<string | null>(null);
 
   useEffect(() => () => { stopAllListeningAudio(); }, []);
@@ -262,26 +264,36 @@ export const ListeningLibraryView: React.FC<Props> = ({ tests, onDeleteQuestion,
                             </div>
                           )}
 
-                          {q.qText && <div className="text-[13.5px] text-slate-800 mb-2.5 font-medium leading-relaxed"><strong className="text-slate-500 font-semibold mr-1">Câu hỏi:</strong><span>{q.qText}</span></div>}
+                          {q.qText && <div className="text-[15px] text-slate-800 mb-2.5 font-medium leading-relaxed"><strong className="text-slate-500 font-semibold mr-1">Câu hỏi:</strong><span>{q.qText}</span></div>}
                           {(q.userAns || q.correctAns) && <div className="rd-lib-ans-strip"><span className="text-rose-600 font-bold">❌ Bạn chọn: {q.userAns || 'Chưa rõ'}</span><span className="text-slate-300">|</span><span className="text-emerald-700 font-bold">✅ Đáp án đúng: {q.correctAns || 'Chưa rõ'}</span></div>}
 
                           {isExpanded && (
                             <div className="mt-3 space-y-2.5">
-                              {q.transcript && <div className="bg-slate-50/80 p-3.5 rounded-lg border border-slate-200 space-y-1"><strong className="text-indigo-700 block text-[13px]">Transcript đoạn nghe:</strong><p className="text-[13.5px] text-slate-700 whitespace-pre-line italic">"{q.transcript}"</p></div>}
+                              {q.transcript && <div className="bg-slate-50/80 p-3.5 rounded-lg border border-slate-200 space-y-1"><strong className="text-indigo-700 block text-sm">Transcript đoạn nghe:</strong>{(() => {
+                                const lines = String(q.transcript || '').split(/\n+/).map((l)=>l.trim()).filter(Boolean);
+                                const total = lines.reduce((sum,l)=>sum+Math.max(1,l.length),0) || 1;
+                                let cum = 0;
+                                const activeIdx = (playingId === q.id && lines.length>0) ? lines.findIndex((l)=>{ cum += Math.max(1,l.length); return (cum/total) >= playbackRatio - 0.01; }) : -1;
+                                return <div className="space-y-1">{lines.map((line, idx) => {
+                                  const isActive = playingId === q.id && activeIdx === idx;
+                                  const isPast = playingId === q.id && activeIdx >= 0 && idx < activeIdx;
+                                  return <p key={idx} className={`text-[15px] leading-relaxed whitespace-pre-line transition-all ${isActive ? 'font-extrabold text-slate-900 not-italic' : isPast ? 'text-slate-600 italic' : 'text-slate-700 italic'}`}>{line}</p>;
+                                })}</div>;
+                              })()}</div>}
                               {(q.aiDetailed?.step1_correctExplanation || q.aiAnalysis) && (
                                 <div className="bg-slate-50/80 p-3.5 rounded-lg border border-slate-200 space-y-1">
-                                  <strong className="text-blue-700 block text-[13px]">🔍 Phân tích chi tiết:</strong>
-                                  {q.aiDetailed?.step1_correctExplanation ? <div className="space-y-2"><FormattedProse text={q.aiDetailed.step1_correctExplanation} className="text-[13.5px] text-slate-700" />{q.aiDetailed.step2_distractorTrap && <div className="border-t border-slate-200 pt-2"><FormattedProse text={q.aiDetailed.step2_distractorTrap} className="text-[13.5px] text-slate-700" /></div>}</div> : <FormattedProse text={q.aiAnalysis || ''} className="text-[13.5px] text-slate-700" />}
+                                  <strong className="text-blue-700 block text-sm">🔍 Phân tích chi tiết:</strong>
+                                  {q.aiDetailed?.step1_correctExplanation ? <div className="space-y-2"><FormattedProse text={q.aiDetailed.step1_correctExplanation} className="text-[15px] text-slate-700" />{q.aiDetailed.step2_distractorTrap && <div className="border-t border-slate-200 pt-2"><FormattedProse text={q.aiDetailed.step2_distractorTrap} className="text-[15px] text-slate-700" /></div>}</div> : <FormattedProse text={q.aiAnalysis || ''} className="text-[15px] text-slate-700" />}
                                 </div>
                               )}
                               {counterArgs.length > 0 && (
-                                <div className="text-[13.5px] text-rose-950 bg-rose-50/70 p-3.5 rounded-lg border border-rose-200 space-y-2 leading-relaxed">
-                                  <strong className="text-rose-800 block text-[13px]">Phản biện phủ đầu ({counterArgs.length} góc):</strong>
-                                  {counterArgs.map((ca, idx) => <div key={idx}><div className="font-semibold">Cãi #{idx + 1}: {ca.objection}</div><div className="text-slate-700 pl-2.5 border-l-2 border-emerald-500 mt-1"><FormattedProse text={ca.rebuttal} className="text-[13px] text-slate-700" /></div></div>)}
+                                <div className="text-[15px] text-rose-950 bg-rose-50/70 p-3.5 rounded-lg border border-rose-200 space-y-2 leading-relaxed">
+                                  <strong className="text-rose-800 block text-sm">Phản biện phủ đầu ({counterArgs.length} góc):</strong>
+                                  {counterArgs.map((ca, idx) => <div key={idx}><div className="font-semibold">Cãi #{idx + 1}: {ca.objection}</div><div className="text-slate-700 pl-2.5 border-l-2 border-emerald-500 mt-1"><FormattedProse text={ca.rebuttal} className="text-sm text-slate-700" /></div></div>)}
                                 </div>
                               )}
-                              {q.debateSummary && <div className="text-[13.5px] text-indigo-950 bg-indigo-50/70 p-3.5 rounded-lg border border-indigo-200 space-y-1.5 leading-relaxed"><strong className="text-indigo-800 block text-[13px]">💬 Tóm tắt tranh luận đã lưu:</strong><div><strong>Phản biện:</strong> {q.debateSummary.userArguments}</div><div><strong>Chốt hạ:</strong> {q.debateSummary.finalClarification}</div><div><strong>Bài học:</strong> {q.debateSummary.coreTakeaway}</div></div>}
-                              {(q.lesson || q.aiDetailed?.step4_actionableRule) && <div className="text-[13.5px] text-amber-900 bg-amber-50 p-3 rounded-lg border border-amber-200 leading-relaxed font-medium"><strong>💡 Bài học phản xạ:</strong> <FormattedProse text={q.lesson || q.aiDetailed?.step4_actionableRule || ''} className="text-[13.5px] text-amber-900 inline" /></div>}
+                              {q.debateSummary && <div className="text-[15px] text-indigo-950 bg-indigo-50/70 p-3.5 rounded-lg border border-indigo-200 space-y-1.5 leading-relaxed"><strong className="text-indigo-800 block text-sm">💬 Tóm tắt tranh luận đã lưu:</strong><div><strong>Phản biện:</strong> {q.debateSummary.userArguments}</div><div><strong>Chốt hạ:</strong> {q.debateSummary.finalClarification}</div><div><strong>Bài học:</strong> {q.debateSummary.coreTakeaway}</div></div>}
+                              {(q.lesson || q.aiDetailed?.step4_actionableRule) && <div className="text-[15px] text-amber-900 bg-amber-50 p-3 rounded-lg border border-amber-200 leading-relaxed font-medium"><strong>💡 Bài học phản xạ:</strong> <FormattedProse text={q.lesson || q.aiDetailed?.step4_actionableRule || ''} className="text-[15px] text-amber-900 inline" /></div>}
                             </div>
                           )}
                         </div>

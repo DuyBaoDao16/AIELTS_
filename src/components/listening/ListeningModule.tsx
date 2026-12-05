@@ -151,13 +151,31 @@ export const ListeningModule: React.FC<Props> = ({
   const [listSortBy, setListSortBy] = useState('date-desc');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Check draft on mount (local) + cloud when signed in
+  // Check draft on mount (local) + cloud when signed in; auto-restore to avoid losing in-progress input.
   useEffect(() => {
     try {
       const draft = localStorage.getItem(LISTENING_DRAFT_KEY);
       if (draft) {
         const parsed = JSON.parse(draft);
-        if (parsed && parsed._savedAt && (parsed.testName || (parsed.questions && parsed.questions.length > 0))) {
+        if (parsed && parsed._savedAt && (parsed.testName || (parsed.questions && parsed.questions.length > 0) || (parsed.transcript && String(parsed.transcript).trim()) || (parsed.transcripts && Object.values(parsed.transcripts).some((v)=>String(v||'').trim())))) {
+          // Auto-restore silently so switching tabs/skill modes doesn't wipe the form.
+          setEditingTestId(parsed.editingTestId || null);
+          setTestName(parsed.testName || '');
+          setTestDate(parsed.testDate || new Date().toISOString().slice(0, 10));
+          setSectionMode(parsed.sectionMode || 'full_test');
+          setSectionNumber(parsed.sectionNumber || 1);
+          setTestDifficulty(parsed.testDifficulty || 'cambridge_standard');
+          setCorrectCount(parsed.correctCount !== undefined ? parsed.correctCount : '');
+          setTotalCount(parsed.totalCount !== undefined ? parsed.totalCount : 40);
+          setBandScore(parsed.bandScore || '');
+          setTopic(parsed.topic || '');
+          setTranscript(parsed.transcript || '');
+          setTranscripts(parsed.transcripts || { s1: '', s2: '', s3: '', s4: '' });
+          setAudioNote(parsed.audioNote || '');
+          setTestLesson(parsed.testLesson || '');
+          setUploadedImages(parsed.uploadedImages || []);
+          setQuestions(parsed.questions || []);
+          setHasUnsaved(true);
           setDraftBannerTime(new Date(parsed._savedAt).toLocaleTimeString('vi-VN'));
         }
       }
@@ -928,7 +946,7 @@ export const ListeningModule: React.FC<Props> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <ConfirmModal
         isOpen={confirmModal.isOpen}
         title={confirmModal.title}
@@ -1229,13 +1247,17 @@ export const ListeningModule: React.FC<Props> = ({
           {/* Multi-image Upload & OCR Scan Dropzone */}
           <div className="ui-scanner-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
-                  Dán &amp; Tải Ảnh Bài Thi / Phiếu Đáp Án Listening (Nén Tự Động)
-                </h3>
-                <p className="text-sm text-slate-500 mt-1 leading-relaxed">
-                  Nhấn <strong className="text-blue-700 font-mono">Ctrl + V</strong> dán ảnh bài làm hoặc kéo thả nhiều ảnh cùng lúc. AI tự động trích xuất câu sai, tạo phản biện phủ đầu &amp; chẩn đoán tư duy theo 4 nhóm lỗi A · B · P · S!
-                </p>
+              <div className="flex items-start gap-3">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                    Dán &amp; Tải Ảnh Bài Thi / Phiếu Đáp Án Listening (Nén Tự Động)
+                  </h3>
+                  <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                    Hỗ trợ kéo thả hoặc nhấn{' '}
+                    <strong className="text-blue-700 font-mono">Ctrl + V</strong> dán nhiều ảnh cùng lúc.
+                    Ảnh được nén tự động để quét không bao giờ bị đơ!
+                  </p>
+                </div>
               </div>
 
               <label className="dm-btn cursor-pointer">
@@ -1263,54 +1285,49 @@ export const ListeningModule: React.FC<Props> = ({
               </button>
             </div>
 
+            {/* Big Dropzone */}
             <div
               tabIndex={0}
               onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => { e.preventDefault(); handleAddImageFiles(e.dataTransfer.files); }}
-              onClick={() => { const el = document.getElementById('lis-file-input'); if (el) el.click(); }}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleAddImageFiles(e.dataTransfer.files);
+              }}
               className="dm-drop"
-              title="Bấm vào đây rồi nhấn Ctrl+V để dán ảnh"
+              title="Bấm vào đây rồi nhấn Ctrl+V để dán ảnh chụp màn hình"
             >
-              <input
-                id="lis-file-input"
-                type="file"
-                multiple
-                accept="image/*"
-                onChange={(e) => { handleAddImageFiles(e.target.files); e.target.value = ''; }}
-                className="hidden"
-              />
               <ImageIcon className="w-10 h-10 mb-3 stroke-[1.5]" />
               <p className="text-sm sm:text-base font-bold max-w-md">
                 Click vào đây rồi nhấn <span className="font-mono font-black">Ctrl + V</span> để dán ảnh đề / bài làm
               </p>
               <p className="text-sm mt-1.5 leading-relaxed">
-                Hoặc kéo thả nhiều file ảnh vào đây (AI sẽ tự động nén nhẹ &amp; giữ độ sắc nét tối đa)
+                Hoặc kéo thả nhiều file ảnh vào đây (AI sẽ tự động nén nhỏ &amp; giữ độ sắc nét tối đa)
               </p>
             </div>
 
             {uploadedImages.length > 0 && (
-              <div className="space-y-2 pt-2">
-                <div className="flex items-center justify-between text-xs text-slate-600 font-medium">
-                  <span>Ảnh bài nghe đã tải ({uploadedImages.length} ảnh):</span>
+              <div>
+                <div className="flex items-center justify-between text-xs text-slate-600 mb-2 font-medium">
+                  <span>Đã nộp {uploadedImages.length} ảnh bài nghe:</span>
                   <button
                     type="button"
                     onClick={() => {
                       setUploadedImages([]);
                       triggerAutoDraft();
                     }}
-                    className="text-rose-600 hover:underline cursor-pointer"
+                    className="text-rose-600 hover:underline font-semibold cursor-pointer"
                   >
                     Xóa tất cả ảnh
                   </button>
                 </div>
 
-                <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-thin">
-                  {uploadedImages.map((img, idx) => (
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
+                  {uploadedImages.map((img, i) => (
                     <div
-                      key={idx}
-                      className="relative shrink-0 w-24 h-24 rounded-xl border border-slate-200 overflow-hidden group shadow-2xs bg-slate-100"
+                      key={i}
+                      className="relative group w-32 h-24 rounded-xl overflow-hidden border border-slate-200 shrink-0 bg-slate-100 shadow-2xs"
                     >
-                      <img src={img} alt={`Preview ${idx + 1}`} className="w-full h-full object-cover" />
+                      <img src={img} alt={`Preview ${i + 1}`} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1.5">
                         <button
                           type="button"
@@ -1322,46 +1339,50 @@ export const ListeningModule: React.FC<Props> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleRemoveImage(idx)}
+                          onClick={() => handleRemoveImage(i)}
                           className="p-1 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
                           title="Xóa ảnh"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1 rounded font-mono">
-                        #{idx + 1}
-                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-slate-500">
-                {uploadedImages.length > 0
-                  ? `Đã sẵn sàng quét ${uploadedImages.length} ảnh bài thi nghe.`
-                  : 'Chưa có ảnh nào được tải lên (có thể dán Transcript rồi bấm Quét).'}
-              </div>
-
+            <div className="pt-2 flex flex-col gap-3">
               <button
                 type="button"
                 onClick={handleBatchScanAll}
                 disabled={isScanningAll || (uploadedImages.length === 0 && !hasAnyTranscript)}
-                className="dm-btn-primary px-6 py-3 rounded-2xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+                className="scan-action-btn"
+                style={{ background: isScanningAll ? '#6b7280' : 'linear-gradient(90deg, #2563eb, #7c3aed, #4f46e5)' }}
               >
                 {isScanningAll ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>{scanStatusText || 'Đang quét toàn bộ đề nghe...'}</span>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>{scanStatusText || 'AI đang Quét & Phân Tách Toàn Diện...'}</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4 text-amber-300" />
-                    <span>⚡ Quét &amp; Phân Tích</span>
+                    <Sparkles className="w-5 h-5 text-amber-300" />
+                    <span>BẮT ĐẦU QUÉT &amp; PHÂN TÁCH</span>
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => questions.length > 0 && setListeningSubView('review')}
+                className="sp-open-btn"
+                disabled={questions.length === 0}
+                style={questions.length === 0 ? { background: '#6b7280', opacity: 0.85, cursor: 'default', boxShadow: 'none' } : undefined}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="sp-ic" style={{ width: 18, height: 18 }} aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
+                <span>Mở giao diện Sửa Đề Chia Đôi</span>
+                <span className="sp-open-n">{questions.length} câu đã phân tách</span>
               </button>
             </div>
 

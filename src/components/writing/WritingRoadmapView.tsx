@@ -125,7 +125,7 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
       <section className="overflow-hidden rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 via-sky-50 to-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200 bg-cyan-100 px-3 py-1 text-[11px] font-extrabold text-cyan-800">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-200 bg-cyan-100 px-3 py-1 text-[13px] font-extrabold text-cyan-800">
               <CalendarDays className="h-3.5 w-3.5" />
               Lộ trình Writing cá nhân hóa
             </span>
@@ -150,33 +150,33 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-extrabold text-slate-500">
             MỤC TIÊU
             <Target className="h-4 w-4 text-cyan-600" />
           </div>
           <div className="mt-2 font-mono text-3xl font-extrabold text-cyan-700">{targetBand.toFixed(1)}</div>
-          <p className="mt-1 text-[11px] font-semibold text-slate-500">Band Writing</p>
+          <p className="mt-1 text-[13px] font-semibold text-slate-500">Band Writing</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-extrabold text-slate-500">
             CÒN LẠI
             <CalendarDays className="h-4 w-4 text-blue-600" />
           </div>
           <div className="mt-2 font-mono text-3xl font-extrabold text-blue-700">
             {profile?.examDate ? daysLeft : '–'}
           </div>
-          <p className="mt-1 text-[11px] font-semibold text-slate-500">Ngày tới kỳ thi</p>
+          <p className="mt-1 text-[13px] font-semibold text-slate-500">Ngày tới kỳ thi</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-extrabold text-slate-500">
             BÀI ĐÃ LƯU
             <FileText className="h-4 w-4 text-emerald-600" />
           </div>
           <div className="mt-2 font-mono text-3xl font-extrabold text-emerald-700">{savedTests}</div>
-          <p className="mt-1 text-[11px] font-semibold text-slate-500">/ {tests.length} bài Writing</p>
+          <p className="mt-1 text-[13px] font-semibold text-slate-500">/ {tests.length} bài Writing</p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between text-[11px] font-extrabold text-slate-500">
+          <div className="flex items-center justify-between text-[13px] font-extrabold text-slate-500">
             CHECKLIST
             <Check className="h-4 w-4 text-amber-600" />
           </div>
@@ -192,7 +192,7 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
           <div className="mb-3 flex items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-extrabold text-slate-900">Lộ trình 6 tuần</h3>
-              <p className="mt-0.5 text-xs text-slate-500">
+              <p className="mt-0.5 text-sm text-slate-500">
                 Đi theo thứ tự, mỗi tuần chỉ cần hoàn thành mục tiêu chính.
               </p>
             </div>
@@ -209,20 +209,20 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className="inline-flex items-center rounded-lg px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide"
+                      className="inline-flex items-center rounded-lg px-2 py-1 text-xs font-extrabold uppercase tracking-wide"
                       style={{ background: `${phase.color}14`, color: phase.color }}
                     >
                       {phase.week}
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-extrabold text-slate-600">
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-extrabold text-slate-600">
                       <Icon className="h-3 w-3" />
                       {phase.tag}
                     </span>
-                    <span className="text-[11px] font-semibold text-slate-400">Bước {index + 1}/6</span>
+                    <span className="text-[13px] font-semibold text-slate-400">Bước {index + 1}/6</span>
                   </div>
                   <h4 className="mt-2 text-sm font-extrabold text-slate-900">{phase.title}</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{phase.goal}</p>
-                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-500">
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{phase.goal}</p>
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-semibold text-slate-500">
                     {phase.drills.map((drill) => (
                       <li key={drill} className="inline-flex items-center gap-1.5">
                         <span className="h-1 w-1 rounded-full bg-slate-400" />
@@ -239,7 +239,7 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
         <div className="space-y-4">
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
             <h3 className="text-base font-extrabold text-slate-900">Checklist tiến bộ</h3>
-            <p className="mt-0.5 text-xs text-slate-500">Đánh dấu khi bạn đã hoàn thành.</p>
+            <p className="mt-0.5 text-sm text-slate-500">Đánh dấu khi bạn đã hoàn thành.</p>
             <div className="mt-3 space-y-2">
               {CHECKLIST_ITEMS.map((item, index) => {
                 const checked = completed.includes(index);
@@ -248,7 +248,7 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
                     key={item}
                     type="button"
                     onClick={() => toggleItem(index)}
-                    className={`flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs leading-relaxed transition ${
+                    className={`flex w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm leading-relaxed transition ${
                       checked
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                         : 'border-slate-200 bg-slate-50/70 text-slate-700 hover:border-slate-300'
@@ -273,14 +273,14 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
               <Lightbulb className="h-5 w-5 text-amber-600" />
               <h3 className="text-sm font-extrabold text-amber-950">Nguyên tắc vàng</h3>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-amber-900">
+            <p className="mt-2 text-sm leading-relaxed text-amber-900">
               Đừng viết thêm thật nhiều đề. Hãy viết ít hơn, nhưng mỗi bài đều được chấm theo 4 tiêu chí và
               sửa đúng 3 lỗi lặp lại trước khi sang bài tiếp theo.
             </p>
             <button
               type="button"
               onClick={onGoWorkspace}
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-900 underline decoration-amber-400 underline-offset-4 hover:text-amber-700"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-amber-900 underline decoration-amber-400 underline-offset-4 hover:text-amber-700"
             >
               Mở workspace Writing
               <ArrowRight className="h-3.5 w-3.5" />
@@ -295,7 +295,7 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
             <ImageIcon className="h-5 w-5 text-blue-600" />
             <h3 className="text-sm font-extrabold text-slate-900">Khung Task 1</h3>
           </div>
-          <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">
+          <ol className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
             <li><b>1. Introduction:</b> paraphrase đề và nêu loại biểu đồ.</li>
             <li><b>2. Overview:</b> 2 xu hướng/đặc điểm nổi bật nhất, không đưa số liệu vụn.</li>
             <li><b>3. Body 1:</b> nhóm số liệu thứ nhất, so sánh có chọn lọc.</li>
@@ -307,7 +307,7 @@ export const WritingRoadmapView: React.FC<Props> = ({ tests, profile, onGoWorksp
             <PenLine className="h-5 w-5 text-violet-600" />
             <h3 className="text-sm font-extrabold text-slate-900">Khung Task 2</h3>
           </div>
-          <ol className="mt-3 space-y-2 text-xs leading-relaxed text-slate-700">
+          <ol className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
             <li><b>1. Introduction:</b> paraphrase đề + thesis trả lời trực tiếp câu hỏi.</li>
             <li><b>2. Body 1:</b> lý do/ ví dụ thứ nhất theo PEEL.</li>
             <li><b>3. Body 2:</b> lý do/ ví dụ thứ hai, có thể nhượng bộ và phản biện.</li>

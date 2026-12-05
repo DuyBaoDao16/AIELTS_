@@ -287,7 +287,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
       <div className="roadmap-goal-frame ui-hero ui-hero--amber bg-gradient-to-r from-blue-50 via-indigo-50 to-white border border-blue-200 rounded-2xl p-5 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200 mb-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800 border border-amber-200 mb-2">
               <Flame className="w-3.5 h-3.5 text-amber-600" />
               <span>
                 Nước Rút Bứt Phá {currentBand.toFixed(1)} → {targetBand.toFixed(1)}+ (Mục Tiêu Thi:{' '}
@@ -297,17 +297,17 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
             <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
               Phòng Luyện Tư Duy Phản Xạ & Lộ Trình Nước Rút
             </h2>
-            <p className="text-xs text-slate-600 mt-1 font-medium">
+            <p className="text-sm text-slate-600 mt-1 font-medium">
               Lộ trình được dựng từ chính kết quả làm bài và lỗi sai của bạn: mục tiêu band {targetBand.toFixed(1)} tương đương tối thiểu {requiredCorrect}/40 câu đúng.
             </p>
           </div>
 
           <div className="ui-stat ui-stat--target bg-white border border-slate-200 rounded-xl p-3.5 text-center shrink-0 shadow-2xs">
-            <div className="text-[10px] text-slate-500 font-bold uppercase">
+            <div className="text-xs text-slate-500 font-bold uppercase">
               Chỉ Tiêu Band {targetBand.toFixed(1)}+
             </div>
             <div className="text-2xl font-black text-blue-700 font-mono">≥ {requiredCorrect} / 40</div>
-            <div className="text-[11px] text-emerald-700 font-bold">
+            <div className="text-[13px] text-emerald-700 font-bold">
               Tối đa {Math.max(0, 40 - requiredCorrect)} câu sai
             </div>
           </div>
@@ -318,7 +318,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
           <button
             type="button"
             onClick={() => setActiveSubTab('mindset')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               activeSubTab === 'mindset'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-white text-slate-700 hover:bg-blue-50 border border-slate-200'
@@ -331,7 +331,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
           <button
             type="button"
             onClick={() => setActiveSubTab('roadmap')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               activeSubTab === 'roadmap'
                 ? 'bg-blue-600 text-white shadow-sm'
                 : 'bg-white text-slate-700 hover:bg-blue-50 border border-slate-200'
@@ -363,7 +363,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                   type="button"
                   onClick={handleGenerateAiDrill}
                   disabled={isGeneratingAi}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isGeneratingAi ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -376,21 +376,21 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
             </div>
 
             {sortedWeaknesses.length === 0 ? (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-600 leading-relaxed">
                 Bạn chưa lưu đề nào hoặc chưa có câu sai. Hãy thử sức ngay với các <strong>Thử Thách Phản Xạ Chuẩn Cambridge</strong> dưới đây để rèn luyện thói quen tư duy Band 8.0!
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {sortedWeaknesses.map((w, idx) => (
                   <div key={w.code} className="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200">
-                    <div className="flex items-center justify-between text-xs font-bold mb-1">
+                    <div className="flex items-center justify-between text-sm font-bold mb-1">
                       <span className="font-mono text-rose-700 bg-white px-2 py-0.5 rounded border border-rose-300">
                         {w.code} · Top {idx + 1}
                       </span>
                       <span className="text-rose-800">{w.count} câu sai</span>
                     </div>
-                    <div className="text-xs font-bold text-slate-900 mb-1">{w.name}</div>
-                    <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">{w.desc}</p>
+                    <div className="text-sm font-bold text-slate-900 mb-1">{w.name}</div>
+                    <p className="text-[13px] text-slate-600 line-clamp-2 leading-relaxed">{w.desc}</p>
                   </div>
                 ))}
               </div>
@@ -404,13 +404,13 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                 <Zap className="w-5 h-5 text-amber-500" />
                 <span>{aiDrillTitle || 'Thử Thách Luyện Phản Xạ Tư Duy Nhanh (Mindset Drills)'}</span>
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-sm text-slate-500 mt-0.5">
                 Đọc đoạn văn ngắn, phân biệt chủ thể, bóc trần paraphrase và loại bỏ distractor trong 3 giây.
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+              <span className="text-sm font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
                 Đã hoàn thành: {completedDrillCount} / {activeDrills.length}
               </span>
               {completedDrillCount > 0 && (
@@ -441,21 +441,21 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                   {/* Drill Header */}
                   <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-blue-600 text-white font-mono font-bold text-xs flex items-center justify-center">
+                      <span className="w-6 h-6 rounded-lg bg-blue-600 text-white font-mono font-bold text-sm flex items-center justify-center">
                         #{drillIdx + 1}
                       </span>
-                      <span className="text-xs font-extrabold text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200 font-mono">
+                      <span className="text-sm font-extrabold text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200 font-mono">
                         {drill.targetTrap}
                       </span>
                     </div>
-                    <span className="text-xs font-semibold text-slate-500 italic">
+                    <span className="text-sm font-semibold text-slate-500 italic">
                       Trọng tâm: {drill.skillFocus}
                     </span>
                   </div>
 
                   {/* Passage Excerpt */}
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 leading-relaxed font-sans">
-                    <span className="text-[11px] font-bold text-slate-500 block mb-1">
+                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 leading-relaxed font-sans">
+                    <span className="text-[13px] font-bold text-slate-500 block mb-1">
                       📖 Đoạn trích tình huống Reading:
                     </span>
                     <p className="italic text-slate-700">"{drill.passageExcerpt}"</p>
@@ -488,7 +488,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                           type="button"
                           onClick={() => handleSelectAnswer(drill.id, optIdx)}
                           disabled={isAnswered}
-                          className={`w-full text-left p-3 rounded-xl border text-xs transition-all flex items-start justify-between gap-2.5 cursor-pointer disabled:cursor-default ${btnStyle}`}
+                          className={`w-full text-left p-3 rounded-xl border text-sm transition-all flex items-start justify-between gap-2.5 cursor-pointer disabled:cursor-default ${btnStyle}`}
                         >
                           <span className="leading-relaxed">{opt}</span>
                           {isAnswered && optIdx === drill.correctIndex && (
@@ -506,7 +506,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                   {isAnswered && (
                     <div className="space-y-3 pt-3 border-t border-slate-100 animate-in fade-in duration-200">
                       <div
-                        className={`p-3.5 rounded-xl text-xs leading-relaxed border ${
+                        className={`p-3.5 rounded-xl text-sm leading-relaxed border ${
                           isCorrect
                             ? 'bg-emerald-50/70 border-emerald-300 text-emerald-950'
                             : 'bg-rose-50/70 border-rose-300 text-rose-950'
@@ -528,7 +528,7 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                         <p className="text-slate-800 whitespace-pre-wrap">{drill.trapExplanation}</p>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed font-medium">
+                      <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 leading-relaxed font-medium">
                         <strong className="text-amber-900 block mb-1 flex items-center gap-1.5 font-bold">
                           <Lightbulb className="w-3.5 h-3.5 text-amber-600" />
                           Bài Học Phản Xạ Cốt Lõi:
@@ -555,37 +555,37 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
               <Clock className="w-4 h-4 text-blue-600" />
               <span>Chiến Thuật Phân Bổ Thời Gian 60 Phút Chuẩn Thi Thật</span>
             </h3>
-            <p className="text-xs text-slate-500 mb-4">
+            <p className="text-sm text-slate-500 mb-4">
               Tuyệt đối không chia đều 20 - 20 - 20 phút! Áp dụng công thức vàng 16 - 19 - 22 - 3 phút:
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-bold text-slate-600">Passage 1</div>
+                <div className="text-sm font-bold text-slate-600">Passage 1</div>
                 <div className="text-xl font-extrabold text-emerald-600 font-mono mt-1">15 – 16 phút</div>
-                <div className="text-[11px] text-slate-500 mt-1">Chỉ tiêu: Ăn chắc 12-13/13 câu</div>
+                <div className="text-[13px] text-slate-500 mt-1">Chỉ tiêu: Ăn chắc 12-13/13 câu</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-bold text-slate-600">Passage 2</div>
+                <div className="text-sm font-bold text-slate-600">Passage 2</div>
                 <div className="text-xl font-extrabold text-blue-600 font-mono mt-1">18 – 19 phút</div>
-                <div className="text-[11px] text-slate-500 mt-1">Chỉ tiêu: Đúng 11-12/13 câu</div>
+                <div className="text-[13px] text-slate-500 mt-1">Chỉ tiêu: Đúng 11-12/13 câu</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-bold text-slate-600">Passage 3</div>
+                <div className="text-sm font-bold text-slate-600">Passage 3</div>
                 <div className="text-xl font-extrabold text-amber-600 font-mono mt-1">21 – 22 phút</div>
-                <div className="text-[11px] text-slate-500 mt-1">Chỉ tiêu: Đúng 11-12/14 câu</div>
+                <div className="text-[13px] text-slate-500 mt-1">Chỉ tiêu: Đúng 11-12/14 câu</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-xs font-bold text-slate-600">Dò lại & Kiểm tra</div>
+                <div className="text-sm font-bold text-slate-600">Dò lại & Kiểm tra</div>
                 <div className="text-xl font-extrabold text-rose-600 font-mono mt-1">3 – 4 phút</div>
-                <div className="text-[11px] text-slate-500 mt-1">Kiểm tra chính tả, số ít/nhiều</div>
+                <div className="text-[13px] text-slate-500 mt-1">Kiểm tra chính tả, số ít/nhiều</div>
               </div>
             </div>
 
-            <div className="mt-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-center gap-2">
+            <div className="mt-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-sm text-blue-900 flex items-center gap-2">
               <Zap className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
                 <strong>Quy tắc Sống Còn:</strong> Nếu đọc 1 câu quá 90 giây mà chưa tìm thấy vùng thông tin, hãy khoanh tròn số câu, chọn 1 phương án khả quan nhất và <em>nhảy sang câu tiếp theo ngay lập tức</em>!
@@ -608,32 +608,32 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5 mb-3">
                     <div className="flex items-center gap-2.5">
-                      <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center font-mono shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-sm flex items-center justify-center font-mono shrink-0">
                         W{w.week}
                       </span>
                       <div>
                         <h4 className="text-sm font-bold text-slate-900">{w.title}</h4>
-                        <span className="text-[11px] text-slate-500">{w.range}</span>
+                        <span className="text-[13px] text-slate-500">{w.range}</span>
                       </div>
                     </div>
 
                     <div className="text-right">
-                      <span className="text-xs font-mono font-bold text-blue-700 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200">
+                      <span className="text-sm font-mono font-bold text-blue-700 px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200">
                         Chỉ tiêu: {w.targetScore}
                       </span>
                     </div>
                   </div>
 
-                  <div className="text-xs text-slate-700 mb-2">
+                  <div className="text-sm text-slate-700 mb-2">
                     <strong className="text-blue-700">Mục tiêu:</strong> {w.goal}
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
                     <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                      <div className="text-[11px] font-bold text-slate-600 mb-1">Dạng bài trọng tâm:</div>
+                      <div className="text-[13px] font-bold text-slate-600 mb-1">Dạng bài trọng tâm:</div>
                       <div className="flex flex-wrap gap-1">
                         {w.focus.map((f, i) => (
-                          <span key={i} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 shadow-2xs">
+                          <span key={i} className="text-xs font-semibold px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200 shadow-2xs">
                             {f}
                           </span>
                         ))}
@@ -641,8 +641,8 @@ export const RoadmapView: React.FC<Props> = ({ tests = [], profile }) => {
                     </div>
 
                     <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                      <div className="text-[11px] font-bold text-slate-600 mb-1">Khẩu quyết phản xạ:</div>
-                      <ul className="text-[11px] text-slate-700 space-y-1 list-disc list-inside">
+                      <div className="text-[13px] font-bold text-slate-600 mb-1">Khẩu quyết phản xạ:</div>
+                      <ul className="text-[13px] text-slate-700 space-y-1 list-disc list-inside">
                         {w.rules.map((r, i) => (
                           <li key={i}>{r}</li>
                         ))}

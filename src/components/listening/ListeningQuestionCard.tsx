@@ -836,7 +836,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
                 value={question.qText || ''}
                 onChange={(e) => onUpdate({ ...question, qText: e.target.value })}
                 placeholder="VD: Coral reefs in _______ absorb excessive solar radiation..."
-                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-[13.5px] text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-[15px] text-slate-900 focus:border-indigo-500 focus:outline-none"
               />
             </div>
             <div>
@@ -846,7 +846,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
                 value={question.transcript || ''}
                 onChange={(e) => onUpdate({ ...question, transcript: e.target.value })}
                 placeholder="VD: WOMAN: Can you remind me...\nMAN: Oh yes, actually..."
-                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-[13.5px] text-slate-900 focus:border-indigo-500 focus:outline-none"
+                className="w-full bg-white border border-slate-300 rounded-lg p-2.5 text-[15px] text-slate-900 focus:border-indigo-500 focus:outline-none"
               />
             </div>
           </div>
@@ -862,7 +862,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
         {displayQuote && (
           <div className="border-l-4 border-l-indigo-500 bg-slate-50 p-4 rounded-r-xl text-[14px] text-slate-700 font-sans leading-[1.7] space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="font-bold text-slate-900 text-[13px] uppercase tracking-wide">
+              <div className="font-bold text-slate-900 text-sm uppercase tracking-wide">
                 Trích dẫn Transcript Audio:
               </div>
               <button
@@ -900,7 +900,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
 
         {/* Keywords */}
         {(displayKwQ || displayKwP) && (
-          <div className="space-y-2 text-[13px]">
+          <div className="space-y-2 text-sm">
             {displayKwQ && (
               <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80 text-amber-900 flex items-center gap-2 flex-wrap">
                 <span className="font-bold flex items-center gap-1.5 shrink-0">
@@ -985,7 +985,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
           {detectedTraps.length > 0 ? (
             <div className="pt-3 border-t border-rose-200/80 space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <div className="text-[13px] font-extrabold text-purple-950 flex items-center gap-1.5">
+                <div className="text-sm font-extrabold text-purple-950 flex items-center gap-1.5">
                   <Target className="w-4 h-4 text-purple-600 shrink-0" />
                   <span>CÚ LỪA EXAMINER CÀI TRÊN BĂNG (AI TỰ BÓC TÁCH TỪ TRANSCRIPT):</span>
                 </div>
@@ -1008,17 +1008,17 @@ export const ListeningQuestionCard: React.FC<Props> = ({
                         >
                           {meta.code}
                         </span>
-                        <span className="text-[13.5px] font-bold text-slate-900">{meta.name}</span>
+                        <span className="text-[15px] font-bold text-slate-900">{meta.name}</span>
                         <span className="text-[11px] font-medium text-slate-500">({meta.groupLabel})</span>
                       </div>
                       {trap.evidence && (
-                        <div className="text-[13px] text-slate-700 bg-purple-50/60 border-l-[3px] border-purple-400 pl-3 py-1 rounded-r-md">
+                        <div className="text-sm text-slate-700 bg-purple-50/60 border-l-[3px] border-purple-400 pl-3 py-1 rounded-r-md">
                           <span className="font-bold text-purple-900">Dẫn chứng trên băng: </span>
                           <span className="italic">"{trap.evidence}"</span>
                         </div>
                       )}
                       {trap.mechanism && (
-                        <p className="text-[13px] text-slate-600 leading-relaxed">{trap.mechanism}</p>
+                        <p className="text-sm text-slate-600 leading-relaxed">{trap.mechanism}</p>
                       )}
                     </div>
                   );
@@ -1027,7 +1027,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
             </div>
           ) : isEnrichingNow ? (
             <div className="pt-3 border-t border-rose-200/80">
-              <div className="rounded-xl bg-white/85 border border-purple-200 p-3 flex items-center gap-2 text-[13px] font-semibold text-purple-800">
+              <div className="rounded-xl bg-white/85 border border-purple-200 p-3 flex items-center gap-2 text-sm font-semibold text-purple-800">
                 <Loader2 className="w-4 h-4 animate-spin text-purple-600 shrink-0" />
                 <span>AI đang tự động nhận diện mã Cú Lừa (T1–T4, D1–D3, C1) từ transcript...</span>
               </div>
@@ -1037,7 +1037,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
           {/* Pre-emptive Counter-Arguments */}
           {counterArgs.length > 0 ? (
             <div className="space-y-3 pt-3 border-t border-rose-200/80">
-              <div className="text-[13px] font-extrabold text-rose-900 flex items-center gap-1.5">
+              <div className="text-sm font-extrabold text-rose-900 flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>
                   AI PHỦ ĐẦU TRƯỚC {counterArgs.length} GÓC BẠN DỄ BÀO CHỮA CHO "{question.userAns || 'ĐÁP ÁN SAI'}":
@@ -1053,7 +1053,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
                       <span className="align-middle">{ca.objection}</span>
                     </div>
                     <div className="text-[14px] text-slate-800 leading-[1.7] pl-3.5 border-l-[3px] border-emerald-500 bg-emerald-50/40 py-2 pr-3 rounded-r-lg">
-                      <span className="font-bold text-emerald-700 block mb-0.5 text-[13px]">
+                      <span className="font-bold text-emerald-700 block mb-0.5 text-sm">
                         ↳ Đáp trả dứt điểm:
                       </span>
                       <FormattedProse text={ca.rebuttal} className="text-[14px] text-slate-800" />
@@ -1064,7 +1064,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
             </div>
           ) : isEnrichingNow ? (
             <div className="pt-3 border-t border-rose-200/80">
-              <div className="rounded-xl bg-white/85 border border-rose-200 p-4 flex items-center gap-2.5 text-[13.5px] font-semibold text-rose-800">
+              <div className="rounded-xl bg-white/85 border border-rose-200 p-4 flex items-center gap-2.5 text-[15px] font-semibold text-rose-800">
                 <Loader2 className="w-4 h-4 animate-spin text-rose-600 shrink-0" />
                 <span>Đang thiết lập 2–3 phản biện phủ đầu đa chiều cho "{question.userAns || 'đáp án sai'}"...</span>
               </div>
@@ -1072,7 +1072,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
           ) : (
             <div className="pt-3 border-t border-rose-200/80">
               <div className="rounded-xl bg-white/85 border border-rose-200 p-3.5 flex items-center justify-between gap-3 flex-wrap">
-                <span className="text-[13.5px] font-semibold text-rose-900 flex items-center gap-2">
+                <span className="text-[15px] font-semibold text-rose-900 flex items-center gap-2">
                   <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>Chưa có góc phản biện phủ đầu cho phương án này.</span>
                 </span>
@@ -1110,7 +1110,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
             )}
           </div>
 
-          <p className="text-[13.5px] text-indigo-950/85 leading-relaxed">
+          <p className="text-[15px] text-indigo-950/85 leading-relaxed">
             Vẫn thấy tai nghe hợp lý hoặc chưa rõ vì sao bị bẫy? Nhắn ngay lập luận của bạn hoặc hỏi kỹ chỗ nối âm / tự đính chính — AI trả lời tức thì và <strong>tự động tóm tắt lưu thẳng vào Flashcard</strong>.
           </p>
 
@@ -1174,7 +1174,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
                     {streamingReply ? (
                       <FormattedProse text={streamingReply} className="text-[14px] text-slate-800" />
                     ) : (
-                      <div className="text-[13.5px] text-slate-500">Đang bóc tách transcript & phản xạ nghe...</div>
+                      <div className="text-[15px] text-slate-500">Đang bóc tách transcript & phản xạ nghe...</div>
                     )}
                   </div>
                 </div>
@@ -1208,7 +1208,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
               type="button"
               onClick={() => handleSendDebate()}
               disabled={isDebating || !debateInput.trim()}
-              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-[13px] flex items-center gap-1.5 shadow-2xs transition-all disabled:opacity-40 cursor-pointer shrink-0"
+              className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs transition-all disabled:opacity-40 cursor-pointer shrink-0"
             >
               {isDebating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               <span>Hỏi / Cãi</span>
@@ -1302,7 +1302,7 @@ export const ListeningQuestionCard: React.FC<Props> = ({
                         </span>
                         <span className="font-bold text-[14px]">{sug.name}</span>
                       </div>
-                      <p className={`text-[13.5px] mt-1 leading-relaxed ${isChecked ? 'text-indigo-50' : 'text-slate-600'}`}>
+                      <p className={`text-[15px] mt-1 leading-relaxed ${isChecked ? 'text-indigo-50' : 'text-slate-600'}`}>
                         {sug.reason}
                       </p>
                     </div>
@@ -1406,14 +1406,14 @@ export const ListeningQuestionCard: React.FC<Props> = ({
               value={question.customErrorNote || ''}
               onChange={(e) => onUpdate({ ...question, customErrorNote: e.target.value })}
               placeholder="VD: Mình nghe thấy vế đầu đã ghi vội nên bỏ lỡ chữ actually ở vế sau..."
-              className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[13.5px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+              className="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-[15px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
             />
           </div>
 
           {/* Coach Feedback box */}
           {question.coachFeedback && (
             <div className="p-4 rounded-xl bg-white border border-emerald-300 text-emerald-950 shadow-2xs space-y-1.5">
-              <div className="text-[13px] font-bold flex items-center gap-1.5 text-emerald-700">
+              <div className="text-sm font-bold flex items-center gap-1.5 text-emerald-700">
                 <Lightbulb className="w-4 h-4 shrink-0" />
                 <span>Nhận xét tinh chỉnh từ Huấn Luyện Viên AI:</span>
               </div>

@@ -260,7 +260,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-white/10 backdrop-blur border border-white/20 text-indigo-200">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-extrabold bg-white/10 backdrop-blur border border-white/20 text-indigo-200">
               <Headphones className="w-3.5 h-3.5 text-indigo-300" />
               <span>
                 Phòng Luyện Hội Thoại Tự Nhiên IELTS Listening {targetBand.toFixed(1)} · Thi{' '}
@@ -270,7 +270,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
               Lộ Trình Nước Rút & Audio Lab Giọng Hội Thoại Thật
             </h2>
-            <p className="text-xs sm:text-sm text-indigo-100 leading-relaxed">
+            <p className="text-sm sm:text-base text-indigo-100 leading-relaxed">
               Sử dụng <strong>giọng đọc đối thoại AI tự nhiên có ngữ điệu, ngập ngừng & nhấn nhá</strong> như phòng thi Cambridge. Transcript được ẩn mặc định để bạn luyện phản xạ nghe trước khi mở khóa đáp án.
             </p>
           </div>
@@ -279,7 +279,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
             <button
               type="button"
               onClick={() => setSubView('audio_lab')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              className={`px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 subView === 'audio_lab'
                   ? 'bg-white text-indigo-950 shadow-md ring-2 ring-white/50'
                   : 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
@@ -292,7 +292,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
             <button
               type="button"
               onClick={() => setSubView('roadmap')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              className={`px-4 py-2.5 rounded-xl text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 ${
                 subView === 'roadmap'
                   ? 'bg-white text-indigo-950 shadow-md ring-2 ring-white/50'
                   : 'bg-white/10 text-white hover:bg-white/20 border border-white/20'
@@ -311,13 +311,13 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
           {/* Audio Lab Global Controls Bar */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex items-center justify-between flex-wrap gap-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+              <span className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
                 <Volume2 className="w-4 h-4 text-indigo-600" />
                 <span>Giọng đọc hội thoại:</span>
               </span>
 
               {/* Accent Picker */}
-              <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+              <div className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-sm font-semibold">
                 <button
                   type="button"
                   onClick={() => {
@@ -360,7 +360,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
               </div>
 
               {/* Speed Rate Picker */}
-              <div className="flex items-center gap-1 text-xs">
+              <div className="flex items-center gap-1 text-sm">
                 <span className="text-slate-500 font-bold ml-1">Tốc độ:</span>
                 {[0.85, 1.0, 1.15, 1.25].map((rate) => (
                   <button
@@ -383,7 +383,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
               type="button"
               onClick={handleGenerateAiDrills}
               disabled={isGenerating}
-              className="px-4 py-2 rounded-xl text-xs font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-sm flex items-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-xl text-sm font-extrabold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white shadow-sm flex items-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
             >
               {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-amber-300" />}
               <span>
@@ -397,14 +397,14 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
           {/* Two-Axis Mistake Profile Strip: Encountered Examiner Cú Lừa (T/D/C) + Student Errors (A/B/P/S) */}
           <div className="bg-white border border-purple-200 rounded-2xl p-4 shadow-2xs space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="text-xs font-extrabold text-purple-950 flex items-center gap-1.5">
+              <div className="text-sm font-extrabold text-purple-950 flex items-center gap-1.5">
                 <Target className="w-4 h-4 text-purple-600 shrink-0" />
                 <span>HỒ SƠ KẾT HỢP TẠO HỘI THOẠI AUDIO LAB (CÚ LỪA ĐÃ MẮC × MÃ LỖI HỌC SINH):</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAllCuLuaChoices((v) => !v)}
-                className="text-[11px] font-bold text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                className="text-[13px] font-bold text-purple-700 hover:text-purple-900 underline cursor-pointer"
               >
                 {showAllCuLuaChoices ? 'Thu gọn 8 mã Cú Lừa' : '+ Chọn thêm từ 8 mã Cú Lừa (T · D · C)'}
               </button>
@@ -412,7 +412,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
 
             <div className="space-y-2">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-bold text-purple-800 mr-1">Cú Lừa đã gặp (bấm để khóa trọng tâm):</span>
+                <span className="text-[13px] font-bold text-purple-800 mr-1">Cú Lừa đã gặp (bấm để khóa trọng tâm):</span>
                 {mistakeProfile.topCuLua.length > 0 ? (
                   mistakeProfile.topCuLua.map((tr) => {
                     const isFocused = focusCuLuaCodes.includes(tr.code);
@@ -422,7 +422,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                         key={tr.code}
                         type="button"
                         onClick={() => handleToggleFocusCuLua(tr.code)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1 ${
+                        className={`px-2.5 py-1 rounded-lg text-[13px] font-bold border transition-all cursor-pointer inline-flex items-center gap-1 ${
                           isFocused
                             ? 'text-white border-transparent shadow-2xs'
                             : 'bg-purple-50 text-purple-900 border-purple-200 hover:bg-purple-100'
@@ -432,14 +432,14 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                       >
                         <span className="font-mono font-extrabold">{tr.code}</span>
                         <span>{tr.name}</span>
-                        <span className={`font-mono text-[10px] px-1 rounded ${isFocused ? 'bg-white/20' : 'bg-purple-200/70'}`}>
+                        <span className={`font-mono text-xs px-1 rounded ${isFocused ? 'bg-white/20' : 'bg-purple-200/70'}`}>
                           ×{tr.count}
                         </span>
                       </button>
                     );
                   })
                 ) : (
-                  <span className="text-[11px] text-slate-500 italic">
+                  <span className="text-[13px] text-slate-500 italic">
                     Chưa có Cú Lừa lưu trong đề — sẽ tự dùng bộ chuẩn (T1, T2, D2, C1) hoặc chọn bên dưới.
                   </span>
                 )}
@@ -447,7 +447,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                   <button
                     type="button"
                     onClick={() => setFocusCuLuaCodes([])}
-                    className="text-[11px] font-semibold text-slate-500 hover:text-rose-600 ml-1 cursor-pointer"
+                    className="text-[13px] font-semibold text-slate-500 hover:text-rose-600 ml-1 cursor-pointer"
                   >
                     Bỏ khóa ({focusCuLuaCodes.length})
                   </button>
@@ -456,7 +456,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
 
               {showAllCuLuaChoices && (
                 <div className="p-2.5 rounded-xl bg-purple-50/60 border border-purple-200/80 flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-bold text-purple-900 mr-1">Tất cả 8 Cú Lừa:</span>
+                  <span className="text-[13px] font-bold text-purple-900 mr-1">Tất cả 8 Cú Lừa:</span>
                   {LISTENING_TRAP_TYPES.map((tr) => {
                     const isFocused = focusCuLuaCodes.includes(tr.code);
                     return (
@@ -464,7 +464,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                         key={tr.code}
                         type="button"
                         onClick={() => handleToggleFocusCuLua(tr.code)}
-                        className={`px-2 py-0.5 rounded-md text-[11px] font-bold border transition-all cursor-pointer ${
+                        className={`px-2 py-0.5 rounded-md text-[13px] font-bold border transition-all cursor-pointer ${
                           isFocused
                             ? 'text-white border-transparent'
                             : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
@@ -481,15 +481,15 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
 
               {mistakeProfile.topErrors.length > 0 && (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-bold text-rose-800 mr-1">Mã lỗi học sinh hay dính:</span>
+                  <span className="text-[13px] font-bold text-rose-800 mr-1">Mã lỗi học sinh hay dính:</span>
                   {mistakeProfile.topErrors.slice(0, 5).map((err) => (
                     <span
                       key={err.code}
-                      className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200 inline-flex items-center gap-1"
+                      className="px-2 py-0.5 rounded-md text-[13px] font-bold bg-rose-50 text-rose-800 border border-rose-200 inline-flex items-center gap-1"
                     >
                       <span className="font-mono font-extrabold">{err.code}</span>
                       <span>{err.name}</span>
-                      <span className="font-mono text-[10px] bg-rose-200/70 px-1 rounded">×{err.count}</span>
+                      <span className="font-mono text-xs bg-rose-200/70 px-1 rounded">×{err.count}</span>
                     </span>
                   ))}
                 </div>
@@ -498,13 +498,13 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
           </div>
 
           {drillError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
               ⚠️ {drillError}
             </div>
           )}
 
           {audioError && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
               ⚠️ {audioError}
             </div>
           )}
@@ -526,7 +526,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                   {/* Drill Header */}
                   <div className="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-800 border border-indigo-200 font-mono">
+                      <span className="px-3 py-1 rounded-full text-sm font-black bg-indigo-100 text-indigo-800 border border-indigo-200 font-mono">
                         BÀI #{dIdx + 1}
                       </span>
                       {(drill.detectedTrapCodes && drill.detectedTrapCodes.length > 0) ? (
@@ -535,7 +535,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                           return (
                             <span
                               key={code}
-                              className="px-2.5 py-1 rounded-lg text-xs font-bold text-white shadow-2xs inline-flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-lg text-sm font-bold text-white shadow-2xs inline-flex items-center gap-1"
                               style={{ backgroundColor: meta.color }}
                             >
                               <Target className="w-3 h-3" />
@@ -544,19 +544,19 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                           );
                         })
                       ) : drill.targetCuLua ? (
-                        <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 text-white">
+                        <span className="px-2.5 py-1 rounded-lg text-sm font-bold bg-purple-600 text-white">
                           🎯 {drill.targetCuLua}
                         </span>
                       ) : null}
-                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <span className="px-3 py-1 rounded-lg text-sm font-bold bg-rose-50 text-rose-700 border border-rose-200">
                         {drill.targetTrap}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="px-2.5 py-0.5 rounded-lg text-[13px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {isMultiSpeaker ? 'Hội thoại 2 giọng tự nhiên' : 'Độc thoại biểu cảm'}
                       </span>
                     </div>
 
-                    <span className="text-xs font-bold text-slate-500">{drill.skillFocus}</span>
+                    <span className="text-sm font-bold text-slate-500">{drill.skillFocus}</span>
                   </div>
 
                   {/* Audio Player Card with Hidden Transcript */}
@@ -585,7 +585,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                         </button>
 
                         <div>
-                          <div className="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                          <div className="text-sm sm:text-base font-extrabold text-slate-900 flex items-center gap-2">
                             <span>
                               {isLoadingAudio
                                 ? 'Đang khởi tạo giọng hội thoại tự nhiên...'
@@ -601,7 +601,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                               </div>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-[13px] text-slate-500 mt-0.5">
                             Tốc độ: <strong className="font-mono text-indigo-700">{playbackRate}x</strong> · Ngữ điệu:{' '}
                             <strong className="text-slate-700 uppercase">{accentVoice}</strong> (Có ngắt nghỉ tự nhiên khi đính chính)
                           </p>
@@ -616,7 +616,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                             [drill.id]: !prev[drill.id],
                           }))
                         }
-                        className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100 flex items-center gap-1.5 transition-colors cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:bg-slate-100 flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
                         {isRevealed ? (
                           <Unlock className="w-3.5 h-3.5 text-emerald-600" />
@@ -628,8 +628,8 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                     </div>
 
                     {isRevealed ? (
-                      <div className="p-3.5 bg-white rounded-xl border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed font-sans animate-in fade-in duration-200">
-                        <div className="text-[11px] font-bold text-indigo-700 uppercase tracking-wide mb-1 flex items-center gap-1">
+                      <div className="p-3.5 bg-white rounded-xl border border-indigo-200 text-sm sm:text-base text-slate-800 leading-relaxed font-sans animate-in fade-in duration-200">
+                        <div className="text-[13px] font-bold text-indigo-700 uppercase tracking-wide mb-1 flex items-center gap-1">
                           <FileText className="w-3.5 h-3.5" />
                           <span>Transcript Băng Ghi Âm:</span>
                         </div>
@@ -640,7 +640,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                         onClick={() => handlePlayAudio(drill.id, drill.transcriptSnippet)}
                         className="p-4 bg-slate-100/80 border border-dashed border-slate-300 rounded-xl text-center cursor-pointer hover:bg-slate-200/50 transition-all select-none"
                       >
-                        <div className="flex items-center justify-center gap-2 text-xs font-bold text-slate-500">
+                        <div className="flex items-center justify-center gap-2 text-sm font-bold text-slate-500">
                           <Lock className="w-4 h-4 text-amber-500" />
                           <span>
                             Transcript đang được ẩn để bạn luyện phản xạ tai nghe — Bấm nghe và chọn đáp án trước!
@@ -678,7 +678,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                             key={oIdx}
                             type="button"
                             onClick={() => handleSelectOption(drill.id, oIdx)}
-                            className={`p-3.5 rounded-2xl border text-xs sm:text-sm text-left transition-all flex items-start gap-2.5 cursor-pointer ${btnStyle}`}
+                            className={`p-3.5 rounded-2xl border text-sm sm:text-base text-left transition-all flex items-start gap-2.5 cursor-pointer ${btnStyle}`}
                           >
                             <span className="font-mono font-bold shrink-0">{String.fromCharCode(65 + oIdx)}.</span>
                             <span className="flex-1">{opt.replace(/^[A-D]\.\s*/, '')}</span>
@@ -698,7 +698,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                   {isRevealed && (
                     <div className="space-y-3 pt-2 border-t border-slate-100 animate-in fade-in slide-in-from-top-2 duration-300">
                       <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
-                        <div className="flex items-center gap-2 text-xs font-black text-amber-900 uppercase tracking-wide">
+                        <div className="flex items-center gap-2 text-sm font-black text-amber-900 uppercase tracking-wide">
                           <ShieldAlert className="w-4 h-4 text-amber-600" />
                           <span>Vạch Trần Bẫy & Cơ Chế Đánh Lừa:</span>
                         </div>
@@ -708,7 +708,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                       </div>
 
                       <div className="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-1.5">
-                        <div className="flex items-center gap-2 text-xs font-black text-emerald-900 uppercase tracking-wide">
+                        <div className="flex items-center gap-2 text-sm font-black text-emerald-900 uppercase tracking-wide">
                           <Lightbulb className="w-4 h-4 text-emerald-600" />
                           <span>Khẩu Quyết Vàng 3 Giây Khi Nghe:</span>
                         </div>
@@ -737,12 +737,12 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                     Kế Hoạch Nước Rút {targetBand.toFixed(1)} Listening (4 Tuần Trọng Điểm)
                   </span>
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-sm text-slate-500 mt-1">
                   Mục tiêu đạt ≥ {requiredCorrect}/40 câu đúng trong phòng thi thật ({examDateLabel})
                 </p>
               </div>
 
-              <div className="px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-900">
+              <div className="px-4 py-2 rounded-2xl bg-indigo-50 border border-indigo-200 text-sm font-extrabold text-indigo-900">
                 🎯 Target: {requiredCorrect}/40 (Band {targetBand.toFixed(1)})
               </div>
             </div>
@@ -751,60 +751,60 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-100 text-emerald-800 font-mono">
+                  <span className="px-2.5 py-0.5 rounded-full text-[13px] font-black bg-emerald-100 text-emerald-800 font-mono">
                     TUẦN 1
                   </span>
-                  <span className="text-xs font-bold text-slate-500">Mục tiêu: 20/20 Part 1–2</span>
+                  <span className="text-sm font-bold text-slate-500">Mục tiêu: 20/20 Part 1–2</span>
                 </div>
                 <h4 className="text-sm font-extrabold text-slate-900">
                   Khóa Chặt Part 1 & 2: Diệt Bẫy Tự Đính Chính & Nhiễu Chính Tả
                 </h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   Luyện phản xạ giữ tay khi nghe 'sorry / oh wait / let me check' để không đóng tư duy quá sớm. Kiểm soát chặt âm cuối, đuôi số nhiều -s/-es và chính tả ngày tháng.
                 </p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-800 font-mono">
+                  <span className="px-2.5 py-0.5 rounded-full text-[13px] font-black bg-blue-100 text-blue-800 font-mono">
                     TUẦN 2
                   </span>
-                  <span className="text-xs font-bold text-slate-500">Mục tiêu: 100% Map</span>
+                  <span className="text-sm font-bold text-slate-500">Mục tiêu: 100% Map</span>
                 </div>
                 <h4 className="text-sm font-extrabold text-slate-900">
                   Bẻ Gãy Bẫy Map / Plan Labelling & Xoay Chuyển Không Gian
                 </h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   Đặt đầu bút lên điểm xuất phát ('You are here / Entrance'). Di chuyển từng bước theo chỉ dẫn rẽ trái/phải và loại bỏ mọi địa danh gắn cụm giả định ('You might think...').
                 </p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-purple-100 text-purple-800 font-mono">
+                  <span className="px-2.5 py-0.5 rounded-full text-[13px] font-black bg-purple-100 text-purple-800 font-mono">
                     TUẦN 3
                   </span>
-                  <span className="text-xs font-bold text-slate-500">Mục tiêu: Bắt đúng đồng thuận</span>
+                  <span className="text-sm font-bold text-slate-500">Mục tiêu: Bắt đúng đồng thuận</span>
                 </div>
                 <h4 className="text-sm font-extrabold text-slate-900">
                   Chinh Phục Part 3: Bắt Nhịp Đồng Thuận & Paraphrase Ý Kiến Đối Lập
                 </h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   Tách bạch quan điểm ban đầu và kết luận chốt cuối cùng giữa hai người nói. Cảnh giác với bẫy lặp từ y hệt và cấu trúc nhượng bộ lịch sự ('Yes, but...').
                 </p>
               </div>
 
               <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50/70 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-800 font-mono">
+                  <span className="px-2.5 py-0.5 rounded-full text-[13px] font-black bg-amber-100 text-amber-800 font-mono">
                     TUẦN 4
                   </span>
-                  <span className="text-xs font-bold text-slate-500">Mục tiêu: Tốc độ 1.15x</span>
+                  <span className="text-sm font-bold text-slate-500">Mục tiêu: Tốc độ 1.15x</span>
                 </div>
                 <h4 className="text-sm font-extrabold text-slate-900">
                   Làm Chủ Part 4 Bài Giảng Học Thuật & Quản Lý Nhịp Chuyển Câu
                 </h4>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-600 leading-relaxed">
                   Bám theo từ khóa chuyển ý ('Now turning to...', 'A key factor is...'). Không dừng lại cố dịch câu đã qua để tránh hiệu ứng quá tải trí nhớ âm vị làm rớt dây chuyền câu kế.
                 </p>
               </div>
@@ -816,7 +816,7 @@ export const ListeningMindsetDrillsView: React.FC<Props> = ({ tests, profile }) 
                 <CheckCircle2 className="w-4 h-4 text-indigo-600" />
                 <span>Quy Tắc 3 Giây Vàng Trong Phòng Thi Thực Tế</span>
               </h4>
-              <ul className="text-xs text-indigo-950 space-y-2 list-disc list-inside font-medium leading-relaxed">
+              <ul className="text-sm text-indigo-950 space-y-2 list-disc list-inside font-medium leading-relaxed">
                 <li>
                   <strong>Tận dụng 30-45 giây đọc trước:</strong> Khoanh tròn giới hạn số từ (NO MORE THAN ONE WORD AND/OR A NUMBER) và dự đoán sẵn từ loại cần điền.
                 </li>
