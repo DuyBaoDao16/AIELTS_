@@ -1279,6 +1279,14 @@ html body #root .dash-mh.is-switching:after{animation:none !important}
 
 /* ===== Tối ưu dùng trên điện thoại ===== */
 @media (max-width:900px){
+  /* iOS/Safari: KHÔNG khóa chiều cao app + cuộn bên trong.
+     Trước đây .dash-app cao 100dvh và overflow:hidden, còn .dash-main
+     phình theo nội dung nên toàn bộ phần dưới màn hình đầu tiên bị cắt
+     và không thể cuộn (form dài, nút Lưu… nằm ngoài vùng nhìn thấy).
+     Cho trang cuộn tự nhiên như website thường. */
+  html body #root .dash-app{height:auto !important;min-height:100dvh;overflow-x:clip !important;overflow-y:visible !important}
+  html body #root .dash-main{overflow:visible !important;min-height:100dvh}
+
   /* iOS Safari tự phóng to trang khi focus vào ô nhập có font-size < 16px.
      Giữ mọi ô nhập ở 16px trên mobile để trang không bị zoom lệch.
      Dùng :not(#aielts-ios-zoom-reset) để tăng độ ưu tiên, vì các rule desktop
@@ -1297,7 +1305,19 @@ html body #root .dash-mh.is-switching:after{animation:none !important}
   html body #root .dash-skill button{height:38px !important;min-height:38px !important}
   html body #root .sp-back,
   html body #root .sp-save{min-height:40px !important}
+  /* Ô chọn dạng câu hỏi trong màn review có tên option rất dài:
+     cho nó xuống hàng và co theo bề rộng màn hình thay vì tràn ngang. */
+  html body #root .sp-root .sp-qwrap .relative:has(>select){flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important}
+  html body #root .sp-root .sp-qwrap select{width:100% !important;max-width:100% !important;min-width:0 !important}
   html body #root .dash-side{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+  /* Khối "Xem lại số liệu rồi lưu đề": xếp dọc để nút Lưu không bị đẩy
+     ra ngoài mép phải trên màn hình hẹp. */
+  html body #root .ui-actions-card{display:block !important;min-height:0 !important;padding:16px 18px !important}
+  html body #root .ui-actions-card>:is(h3,div){width:100% !important;max-width:100% !important;min-width:0 !important;margin-left:0 !important}
+  html body #root .ui-actions-card>*+*{margin-top:12px !important}
+  html body #root .ui-actions-card>div:last-child{display:flex !important;flex-direction:row !important;flex-wrap:wrap !important;justify-content:flex-end !important;gap:8px !important}
+  html body #root .ui-actions-card>div:last-child .dm-btn{flex:1 1 140px;min-width:0;white-space:normal;text-align:center}
 
   /* Modal (đăng nhập / cài đặt) phải cuộn được khi bàn phím điện thoại mở,
      tránh trường hợp ô nhập hoặc nút Lưu bị che mất. */
