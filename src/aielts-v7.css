@@ -236,6 +236,22 @@ html body #root .sp-root .sp-read h2{margin:6px 0 18px!important;padding-bottom:
 html body #root .ui-view[data-view] .sp-qwrap{display:block!important;grid-column:auto!important;margin:0!important;padding:0!important;gap:0!important;border:0!important;background:none!important;box-shadow:none!important}
 html body #root .ui-view[data-view] .sp-qwrap>div:first-child>div:first-child::before{content:none!important;display:none!important}
 html body #root .ui-view[data-view] .sp-qwrap::before{content:none!important;display:none!important}
+/* Right question/explanation pane: larger typography for readability */
+html body #root .sp-root .sp-qwrap{font-size:15px!important}
+html body #root .sp-root .sp-qwrap :is([class*="text-[10px]"],[class*="text-[11px]"]){font-size:12.5px!important;line-height:1.55!important}
+html body #root .sp-root .sp-qwrap .text-xs{font-size:13.5px!important;line-height:1.55!important}
+html body #root .sp-root .sp-qwrap :is(.text-sm,[class*="text-[13px]"],[class*="text-[13.5px]"],[class*="text-[14px]"],[class*="text-[14.5px]"]){font-size:15px!important;line-height:1.65!important}
+html body #root .sp-root .sp-qwrap :is([class*="text-[15px]"],.text-base){font-size:16.5px!important;line-height:1.6!important}
+html body #root .sp-root .sp-qwrap h3{font-size:15px!important}
+html body #root .sp-root .sp-qwrap select{font-size:14px!important}
+/* Detailed explanation / 4-step analysis area: even larger type */
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl){font-size:17px!important}
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl) :is([class*="text-[10px]"],[class*="text-[11px]"]){font-size:13.5px!important;line-height:1.55!important}
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl) :is([class*="text-[11.5px]"],[class*="text-[12px]"]){font-size:14px!important;line-height:1.55!important}
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl) .text-xs{font-size:15px!important;line-height:1.55!important}
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl) :is(.text-sm,[class*="text-[13px]"],[class*="text-[13.5px]"],[class*="text-[14px]"],[class*="text-[14.5px]"]){font-size:17px!important;line-height:1.65!important}
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl) :is([class*="text-[15px]"],.text-base){font-size:18px!important;line-height:1.6!important}
+html body #root .sp-root .sp-qwrap>div.space-y-4:not(.rounded-2xl) h3{font-size:16.5px!important}
 html[data-theme=dark] body #root .sp-qwrap strong,html[data-theme=dark] body #root .sp-qwrap b{color:#eaf0ff!important}
 html[data-theme=dark] body #root .sp-qwrap [class*="bg-white"],html[data-theme=dark] body #root .sp-qwrap [class*="bg-slate-50"],html[data-theme=dark] body #root .sp-qwrap [class*="bg-slate-100"],html[data-theme=dark] body #root .sp-qwrap [class*="-50"][class*="bg-"],html[data-theme=dark] body #root .sp-qwrap [class*="-100"][class*="bg-"]{background:rgba(148,163,184,.1)!important;color:var(--rd-ink-2)!important}
 html[data-theme=dark] body #root .sp-qwrap [class*="bg-rose-600"],html[data-theme=dark] body #root .sp-qwrap [class*="bg-rose-500"]{background:#e11d48!important;color:#fff!important}
