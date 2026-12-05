@@ -25,13 +25,14 @@ import { HomeView, HomeNavIcon } from './components/HomeView';
 import { ConfirmModal } from './components/ConfirmModal';
 import { compressImage } from './utils/imageCompressor';
 import { ListeningModule } from './components/listening/ListeningModule';
+import { WritingModule } from './components/writing/WritingModule';
 import {
   needsDeepPreemptiveEnrichment,
   hasEnrichableContext,
   resolveQuestionPassageText,
   mergeEnrichedAnalysisIntoQuestion,
   ReadingPassageImagesBucket,
-  getPassageRefFromQuestionNumber,
+  resolveQuestionPassageRef,
   resolveStrictQuestionPassageRef,
   getTotalPassageImagesCount,
   createPassageImageScanChunks,
@@ -79,6 +80,7 @@ import {
   Menu,
   BookOpen,
   Headphones,
+  PenLine,
   List,
   Library,
   Route,
@@ -90,7 +92,7 @@ import {
 
 export default function App() {
   const { user, profile, loading: authLoading, logout } = useAuth();
-  const { readingTests, listeningTests, setReadingTests, saveCloudDraft, loadCloudDraft, clearCloudDraft } = useUserData();
+  const { readingTests, listeningTests, writingTests, setReadingTests, saveCloudDraft, loadCloudDraft, clearCloudDraft } = useUserData();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [sideCollapsed, setSideCollapsed] = useState(false);
@@ -123,9 +125,24 @@ export default function App() {
   // Bản nháp cũng được tách theo uid để không lẫn giữa các tài khoản.
   const DRAFT_KEY = user ? `ielts_reading_draft_v5_${user.uid}` : 'ielts_reading_draft_v5_guest';
 
-  const [skillMode, setSkillMode] = useState<'reading' | 'listening'>('reading');
+  const [skillMode, setSkillMode] = useState<'reading' | 'listening' | 'writing'>('reading');
   const [activeTab, setActiveTab] = useState<
-    'home' | 'input' | 'list' | 'library' | 'estimator' | 'roadmap' | 'review' | 'analytics' | 'mindset' | 'flashcards'
+    | 'home'
+    | 'input'
+    | 'list'
+    | 'library'
+    | 'estimator'
+    | 'roadmap'
+    | 'review'
+    | 'analytics'
+    | 'mindset'
+    | 'flashcards'
+    | 'writing'
+    | 'writing-home'
+    | 'writing-input'
+    | 'writing-list'
+    | 'writing-estimator'
+    | 'writing-roadmap'
   >('home');
 
   // Form State
@@ -163,13 +180,12 @@ export default function App() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [activeImgModal, setActiveImgModal] = useState<string | null>(null);
 
-  // One unified list for the scanner card, matching the design: all pasted images
-  // are shown together, while full-test images still live in passage buckets.
-  const displayedImages =
-    testMode === 'full_test'
-      ? [...passageImages.p1, ...passageImages.p2, ...passageImages.p3]
-      : uploadedImages;
-  const totalQueuedImages = displayedImages.length;
+  // In full-test mode each Passage keeps its own image bucket. The scanner card only
+  // shows images of the Passage currently selected, while scan still processes all buckets.
+  const activePassageImageKey = `p${activeFullTestPassage}` as 'p1' | 'p2' | 'p3';
+  const displayedImages = testMode === 'full_test' ? passageImages[activePassageImageKey] : uploadedImages;
+  const totalQueuedImages =
+    testMode === 'full_test' ? getTotalPassageImagesCount(passageImages) : uploadedImages.length;
 
   // Draft auto-save and unsaved state
   const [hasUnsaved, setHasUnsaved] = useState(false);
@@ -330,7 +346,7 @@ export default function App() {
                   : testMode === 'full_test'
                   ? (
                       passageImages[
-                        `p${getPassageRefFromQuestionNumber(q.num, q.passageRef || 1)}` as keyof ReadingPassageImagesBucket
+                        `p${resolveQuestionPassageRef(q.num, q.passageRef)}` as keyof ReadingPassageImagesBucket
                       ] || []
                     ).slice(0, 2)
                   : uploadedImages.slice(0, 2),
@@ -493,9 +509,10 @@ export default function App() {
   const appendImagesToActiveBucket = (addedImgs: string[]) => {
     if (addedImgs.length === 0) return;
     if (testMode === 'full_test') {
+      const key = `p${activeFullTestPassage}` as 'p1' | 'p2' | 'p3';
       setPassageImages((prev) => ({
         ...prev,
-        p1: [...prev.p1, ...addedImgs],
+        [key]: [...prev[key], ...addedImgs],
       }));
     } else {
       setUploadedImages((prev) => [...prev, ...addedImgs]);
@@ -601,7 +618,8 @@ export default function App() {
       item: any,
       idx: number,
       sourceImages: string[],
-      targetPassageHint?: 1 | 2 | 3
+      targetPassageHint?: 1 | 2 | 3,
+      forceBucketPassage?: boolean
     ): IELTSQuestion => {
       const s1 = (item.step1_correctExplanation || item.correctExplanation || item.step1 || item.explanation || '').trim();
       const s2 = (item.step2_distractorTrap || item.userMistakeExplanation || item.step2 || item.distractorTrap || '').trim();
@@ -624,13 +642,21 @@ export default function App() {
       }
 
       const qNum = String(item.num || item.questionNumber || item.no || idx + 1);
-      const pRef = resolveStrictQuestionPassageRef(
-        qNum,
-        item.passageRef,
-        testMode,
-        passageNumber,
-        targetPassageHint
-      );
+      // Images live in a Passage-specific bucket. When the user pasted them under
+      // Passage 1/2/3, that bucket is authoritative so results never jump to another
+      // Passage just because the AI misreads the question number.
+      const pRef =
+        forceBucketPassage && targetPassageHint
+          ? testMode === 'passage'
+            ? passageNumber
+            : targetPassageHint
+          : resolveStrictQuestionPassageRef(
+              qNum,
+              item.passageRef,
+              testMode,
+              passageNumber,
+              targetPassageHint
+            );
 
       let pairedImages: string[] = [];
       if (sourceImages.length > 0) {
@@ -712,7 +738,8 @@ export default function App() {
       const collectExtractedFromPayload = (
         json: any,
         sourceImages: string[],
-        targetPassage: 1 | 2 | 3
+        targetPassage: 1 | 2 | 3,
+        forceBucketPassage: boolean = false
       ): number => {
         if (!detectedTitle && json.data?.detectedPassageTitle) {
           detectedTitle = json.data.detectedPassageTitle;
@@ -740,7 +767,7 @@ export default function App() {
           expandedRawList.push(...splitItems);
         }
         const preliminaryMapped = expandedRawList.map((item: any, localIdx: number) =>
-          mapExtractedItem(item, localIdx, sourceImages, targetPassage)
+          mapExtractedItem(item, localIdx, sourceImages, targetPassage, forceBucketPassage)
         );
         accumulatedWordBanks = filterPollutedWordBanksAgainstQuestions(
           accumulatedWordBanks,
@@ -812,7 +839,7 @@ export default function App() {
             }
 
             if (json.success && json.data) {
-              collectExtractedFromPayload(json, imgsChunk, chunk.targetPassage);
+              collectExtractedFromPayload(json, imgsChunk, chunk.targetPassage, true);
             } else {
               const errMsg = formatFriendlyGeminiError(json.error, `Lỗi HTTP ${res.status}`);
               const shouldRescueIndividually =
@@ -835,7 +862,7 @@ export default function App() {
                   try {
                     const singleRes = await callExtractChunk([imgsChunk[sIdx]]);
                     if (singleRes.json.success && singleRes.json.data) {
-                      collectExtractedFromPayload(singleRes.json, [imgsChunk[sIdx]], chunk.targetPassage);
+                      collectExtractedFromPayload(singleRes.json, [imgsChunk[sIdx]], chunk.targetPassage, true);
                     } else {
                       chunkRescueFailed = true;
                       if (!firstError) {
@@ -943,12 +970,12 @@ export default function App() {
       const dedupedExtracted = mergeExtractedQuestionsDeduplicated([], finalizedExtracted);
 
       const rescannedPassageRefs = new Set(
-        dedupedExtracted.map((q) => getPassageRefFromQuestionNumber(q.num, q.passageRef || 1))
+        dedupedExtracted.map((q) => resolveQuestionPassageRef(q.num, q.passageRef))
       );
       const finalizedExisting = currentQuestions
         .map((q, idx) => applyWordBankToExtractedQuestion(q, accumulatedWordBanks, idx))
         .filter((q) => {
-          const pRef = getPassageRefFromQuestionNumber(q.num, q.passageRef || 1);
+          const pRef = resolveQuestionPassageRef(q.num, q.passageRef);
           if (rescannedPassageRefs.has(pRef) && isBogusLetterOnlyQuestionNumber(q.num)) {
             return false;
           }
@@ -987,7 +1014,10 @@ export default function App() {
   };
 
   // Add question manually if needed
-  const handleAddQuestion = () => {
+  const handleAddQuestion = (passageRef?: 1 | 2 | 3) => {
+    // A manually added question belongs to the Passage the user is looking at.
+    // Without an explicit passageRef it would later be re-grouped by question number.
+    const targetPassage = passageRef ?? (testMode === 'passage' ? passageNumber : activeFullTestPassage);
     const newQ: IELTSQuestion = {
       id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       num: String(currentQuestions.length + 1),
@@ -1003,6 +1033,7 @@ export default function App() {
       analysis: '',
       lesson: '',
       collapsed: false,
+      passageRef: targetPassage,
     };
     setCurrentQuestions([...currentQuestions, newQ]);
     triggerAutoDraft();
@@ -1469,7 +1500,8 @@ export default function App() {
             ],
           },
         ]
-      : [
+      : skillMode === 'listening'
+      ? [
           {
             label: 'Luyện tập',
             items: [
@@ -1490,6 +1522,23 @@ export default function App() {
             items: [
               { tab: 'analytics', label: 'Thống Kê & Phân Tích', icon: Sparkles },
               { tab: 'roadmap', label: 'Lộ Trình Audio Lab', icon: Route },
+            ],
+          },
+        ]
+      : [
+          {
+            label: 'Luyện tập',
+            items: [
+              { tab: 'writing-home', label: 'Trang chủ', icon: HomeNavIcon },
+              { tab: 'writing-input', label: 'Chấm bài Writing', icon: PenLine },
+              { tab: 'writing-list', label: 'Danh Sách Đề', icon: List, badge: writingTests.length },
+            ],
+          },
+          {
+            label: 'Tiến độ',
+            items: [
+              { tab: 'writing-estimator', label: 'Ước Lượng Điểm', icon: Sparkles },
+              { tab: 'writing-roadmap', label: 'Lộ Trình Writing', icon: Route },
             ],
           },
         ];
@@ -1516,10 +1565,14 @@ export default function App() {
     setNavOpen(false);
   };
 
-  const handleSkillSwitch = (skill: 'reading' | 'listening') => {
+  const handleSkillSwitch = (skill: 'reading' | 'listening' | 'writing') => {
     if (skill !== skillMode) {
       setSkillMode(skill);
-      setActiveTab(activeTab === 'home' ? 'home' : 'input');
+      if (skill === 'writing') {
+        setActiveTab('writing-home');
+      } else {
+        setActiveTab(activeTab === 'home' ? 'home' : 'input');
+      }
     }
     setNavOpen(false);
   };
@@ -1608,7 +1661,7 @@ export default function App() {
           </div>
         </div>
 
-        <div className="dash-skill" role="group" aria-label="Chuyển kỹ năng Reading hoặc Listening">
+        <div className="dash-skill" role="group" aria-label="Chuyển kỹ năng Reading, Listening hoặc Writing">
           <button
             type="button"
             className={skillMode === 'reading' ? 'on' : ''}
@@ -1624,6 +1677,15 @@ export default function App() {
           >
             <Headphones className="dash-ic" />
             <span>Listening</span>
+          </button>
+          <button
+            type="button"
+            className={skillMode === 'writing' ? 'on' : ''}
+            onClick={() => handleSkillSwitch('writing')}
+            style={{ gridColumn: '1 / -1' }}
+          >
+            <PenLine className="dash-ic" />
+            <span>Writing</span>
           </button>
         </div>
 
@@ -1669,7 +1731,13 @@ export default function App() {
           theme={theme}
           onChangeTheme={setTheme}
           profile={profile}
-          currentBand={skillMode === 'reading' ? readingBandFromResults : listeningBandFromResults}
+          currentBand={
+            skillMode === 'reading'
+              ? readingBandFromResults
+              : skillMode === 'listening'
+              ? listeningBandFromResults
+              : null
+          }
           onOpenSettings={() => setIsSettingsOpen(true)}
           onLogout={logout}
           onToggleSidebar={toggleSidebar}
@@ -1687,12 +1755,20 @@ export default function App() {
                     flashcards: 'r4',
                     review: 'r4',
                   } as Record<string, string>)[activeTab] || `l-${activeTab}`
+                : skillMode === 'writing'
+                ? ({
+                    'writing-home': 'w0',
+                    'writing-input': 'w1',
+                    'writing-list': 'w2',
+                    'writing-estimator': 'w6',
+                    'writing-roadmap': 'w7',
+                  } as Record<string, string>)[activeTab] || 'writing'
                 : ({ input: 'r0', list: 'r1', library: 'r2', review: 'r4', estimator: 'r6', roadmap: 'r7' } as Record<string, string>)[
                     activeTab
                   ] || activeTab
             }
           >
-        {activeTab === 'home' ? (
+        {activeTab === 'home' && skillMode !== 'writing' ? (
           <HomeView
             skill={skillMode}
             tests={skillMode === 'reading' ? tests.length : listeningTests.length}
@@ -1700,6 +1776,12 @@ export default function App() {
             band={skillMode === 'reading' ? readingBandFromResults : listeningBandFromResults}
             target={getTargetBand(profile)}
             onGo={(tab) => setActiveTab(tab as typeof activeTab)}
+          />
+        ) : skillMode === 'writing' ? (
+          <WritingModule
+            activeTab={activeTab}
+            setActiveTab={(tab: string) => setActiveTab(tab as typeof activeTab)}
+            profile={profile}
           />
         ) : skillMode === 'listening' ? (
           <ListeningModule
@@ -2029,12 +2111,17 @@ export default function App() {
                 <div className="flex items-start gap-3">
                   <div>
                     <h3 className="text-base font-bold text-slate-900 leading-snug">
-                      Dán &amp; Tải Tất Cả Ảnh Bài Làm / Đề Thi (Tự Động Nén Siêu Tốc)
+                      {testMode === 'full_test'
+                        ? `Dán & Tải Ảnh Cho Passage ${activeFullTestPassage}`
+                        : 'Dán & Tải Tất Cả Ảnh Bài Làm / Đề Thi'}{' '}
+                      (Tự Động Nén Siêu Tốc)
                     </h3>
                     <p className="text-sm text-slate-500 mt-1 leading-relaxed">
                       Hỗ trợ kéo thả hoặc nhấn{' '}
-                      <strong className="text-blue-700 font-mono">Ctrl + V</strong> dán nhiều ảnh cùng lúc. Ảnh được nén tự
-                      động để quét không bao giờ bị đơ!
+                      <strong className="text-blue-700 font-mono">Ctrl + V</strong> dán nhiều ảnh cùng lúc.
+                      {testMode === 'full_test'
+                        ? ` Ảnh sẽ được gắn riêng vào Passage ${activeFullTestPassage}; đổi tab Passage để nạp ảnh cho phần khác.`
+                        : ' Ảnh được nén tự động để quét không bao giờ bị đơ!'}
                     </p>
                   </div>
                 </div>
@@ -2069,7 +2156,7 @@ export default function App() {
                 )}
                 <button
                   type="button"
-                  onClick={handleAddQuestion}
+                  onClick={() => handleAddQuestion()}
                   className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 text-blue-600" />
@@ -2100,17 +2187,23 @@ export default function App() {
               {displayedImages.length > 0 && (
                 <div>
                   <div className="flex items-center justify-between text-xs text-slate-600 mb-2 font-medium">
-                    <span>Đã nạp {displayedImages.length} ảnh bài thi:</span>
+                    <span>
+                      Đã nạp {displayedImages.length} ảnh{' '}
+                      {testMode === 'full_test' ? `cho Passage ${activeFullTestPassage}` : 'bài thi'}:
+                    </span>
                     <button
                       type="button"
                       onClick={() => {
-                        setPassageImages({ p1: [], p2: [], p3: [] });
-                        setUploadedImages([]);
+                        if (testMode === 'full_test') {
+                          setPassageImages((prev) => ({ ...prev, [activePassageImageKey]: [] }));
+                        } else {
+                          setUploadedImages([]);
+                        }
                         triggerAutoDraft();
                       }}
                       className="text-rose-600 hover:underline font-semibold cursor-pointer"
                     >
-                      Xóa tất cả ảnh
+                      {testMode === 'full_test' ? `Xóa ảnh Passage ${activeFullTestPassage}` : 'Xóa tất cả ảnh'}
                     </button>
                   </div>
 
@@ -2134,18 +2227,10 @@ export default function App() {
                             type="button"
                             onClick={() => {
                               if (testMode === 'full_test') {
-                                let removeAt = i;
-                                setPassageImages((prev) => {
-                                  const next = { ...prev };
-                                  for (const key of ['p1', 'p2', 'p3'] as const) {
-                                    if (removeAt < next[key].length) {
-                                      next[key] = next[key].filter((_, idx) => idx !== removeAt);
-                                      break;
-                                    }
-                                    removeAt -= next[key].length;
-                                  }
-                                  return next;
-                                });
+                                setPassageImages((prev) => ({
+                                  ...prev,
+                                  [activePassageImageKey]: prev[activePassageImageKey].filter((_, idx) => idx !== i),
+                                }));
                               } else {
                                 setUploadedImages((prev) => prev.filter((_, idx) => idx !== i));
                               }

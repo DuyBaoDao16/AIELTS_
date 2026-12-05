@@ -157,6 +157,20 @@ export function resolveStrictQuestionPassageRef(
   return targetPassageHint || 1;
 }
 
+/**
+ * Resolves a stored question's Passage. An explicit `passageRef` (set from the
+ * Passage image bucket or by the user in the review UI) is authoritative; only
+ * questions without one fall back to the Q-number ranges.
+ */
+export function resolveQuestionPassageRef(
+  qNum?: string | number | null,
+  explicitPassageRef?: unknown
+): 1 | 2 | 3 {
+  const explicit = Number(explicitPassageRef);
+  if (explicit === 1 || explicit === 2 || explicit === 3) return explicit;
+  return getPassageRefFromQuestionNumber(qNum, 1);
+}
+
 export function getTotalPassageImagesCount(bucket?: Partial<ReadingPassageImagesBucket>): number {
   if (!bucket) return 0;
   return (bucket.p1?.length || 0) + (bucket.p2?.length || 0) + (bucket.p3?.length || 0);
@@ -323,12 +337,12 @@ export function mergeExtractedQuestionsDeduplicated(
   incoming: IELTSQuestion[]
 ): IELTSQuestion[] {
   const incomingPassages = new Set(
-    incoming.map((q) => getPassageRefFromQuestionNumber(q.num, q.passageRef || 1))
+    incoming.map((q) => resolveQuestionPassageRef(q.num, q.passageRef))
   );
 
   // Drop stale grouped mega-cards & correct-only items in passages being re-scanned
   const cleanExisting = existing.filter((q) => {
-    const pRef = getPassageRefFromQuestionNumber(q.num, q.passageRef || 1);
+    const pRef = resolveQuestionPassageRef(q.num, q.passageRef);
     if (incomingPassages.has(pRef)) {
       if (isGroupedMultiQuestionTextOrAnswers(q)) return false;
       if (areAnswersEquivalent(q.userAns, q.correctAns, q.options)) return false;
@@ -341,11 +355,11 @@ export function mergeExtractedQuestionsDeduplicated(
   const dedupList: IELTSQuestion[] = [];
 
   const upsert = (candidate: IELTSQuestion, isIncoming: boolean) => {
-    const candPRef = getPassageRefFromQuestionNumber(candidate.num, candidate.passageRef || 1);
+    const candPRef = resolveQuestionPassageRef(candidate.num, candidate.passageRef);
     const candSpec = getSpecificQuestionInt(candidate.num);
 
     const matchIdx = dedupList.findIndex((prev) => {
-      const prevPRef = getPassageRefFromQuestionNumber(prev.num, prev.passageRef || 1);
+      const prevPRef = resolveQuestionPassageRef(prev.num, prev.passageRef);
       if (prevPRef !== candPRef) return false;
 
       const prevSpec = getSpecificQuestionInt(prev.num);
@@ -384,8 +398,8 @@ export function mergeExtractedQuestionsDeduplicated(
   }
 
   return dedupList.sort((a, b) => {
-    const pA = getPassageRefFromQuestionNumber(a.num, a.passageRef || 1);
-    const pB = getPassageRefFromQuestionNumber(b.num, b.passageRef || 1);
+    const pA = resolveQuestionPassageRef(a.num, a.passageRef);
+    const pB = resolveQuestionPassageRef(b.num, b.passageRef);
     if (pA !== pB) return pA - pB;
     const numA = extractQuestionNumberInt(a.num);
     const numB = extractQuestionNumberInt(b.num);
@@ -407,7 +421,7 @@ export function resolveQuestionPassageText(
   passages?: { p1?: string; p2?: string; p3?: string }
 ): string {
   if (testMode === 'full_test' && passages) {
-    const pRef = getPassageRefFromQuestionNumber(question.num, question.passageRef || 1);
+    const pRef = resolveQuestionPassageRef(question.num, question.passageRef);
     const key = `p${pRef}` as keyof typeof passages;
     const matched = passages[key];
     if (matched && matched.trim()) return matched;

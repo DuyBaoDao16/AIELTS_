@@ -18,6 +18,7 @@ import { db } from '../firebase';
 import { useAuth } from './AuthContext';
 import { IELTSTest } from '../types';
 import { ListeningTest } from '../listeningTypes';
+import { WritingTest } from '../writingTypes';
 import { reportFirestoreError, sanitizeForFirestore } from '../utils/firestoreData';
 import {
   computeMediaAssetId,
@@ -52,8 +53,10 @@ type TestWithId = {
 interface UserDataContextType {
   readingTests: IELTSTest[];
   listeningTests: ListeningTest[];
+  writingTests: WritingTest[];
   setReadingTests: React.Dispatch<React.SetStateAction<IELTSTest[]>>;
   setListeningTests: React.Dispatch<React.SetStateAction<ListeningTest[]>>;
+  setWritingTests: React.Dispatch<React.SetStateAction<WritingTest[]>>;
   dataReady: boolean;
   saveCloudDraft: (skill: CloudSkill, payload: Record<string, any>) => Promise<void>;
   loadCloudDraft: (skill: CloudSkill) => Promise<Record<string, any> | null>;
@@ -118,7 +121,7 @@ function sortByUpdatedAtDesc<T extends TestWithId>(list: T[]): T[] {
 }
 
 /** Chỉ lấy document là đề thi, bỏ draft/mediaAsset lưu chung collection. */
-function isTestDoc(data: any, skill: 'reading' | 'listening'): boolean {
+function isTestDoc(data: any, skill: 'reading' | 'listening' | 'writing'): boolean {
   if (!data) return false;
   // Document cũ chưa có recordType vẫn là đề thi; draft/mediaAsset thì có type riêng.
   if (data.recordType && data.recordType !== 'test') return false;
@@ -248,7 +251,7 @@ function useMediaAssets(uid?: string) {
  * (đúng với rules đang deploy), cache localStorage theo uid, đẩy diff lên cloud.
  */
 function useSyncedTests<T extends TestWithId>(
-  skill: 'reading' | 'listening',
+  skill: 'reading' | 'listening' | 'writing',
   uid: string | undefined,
   mediaMap: MediaMap,
   mediaMapRef: React.MutableRefObject<MediaMap>,
@@ -438,6 +441,13 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     media.mediaMapRef,
     media.mergeAssets
   );
+  const writing = useSyncedTests<WritingTest>(
+    'writing',
+    uid,
+    media.mediaMap,
+    media.mediaMapRef,
+    media.mergeAssets
+  );
 
   const saveCloudDraft = useCallback(
     async (skill: CloudSkill, payload: Record<string, any>) => {
@@ -470,9 +480,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       value={{
         readingTests: reading.items,
         listeningTests: listening.items,
+        writingTests: writing.items,
         setReadingTests: reading.setItems,
         setListeningTests: listening.setItems,
-        dataReady: reading.ready && listening.ready && media.ready,
+        setWritingTests: writing.setItems,
+        dataReady: reading.ready && listening.ready && writing.ready && media.ready,
         saveCloudDraft,
         loadCloudDraft,
         clearCloudDraft,

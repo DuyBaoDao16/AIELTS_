@@ -40,8 +40,8 @@ import {
   splitTextHighlightSegments,
 } from '../utils/readingReviewUiUtils';
 import {
-  getPassageRefFromQuestionNumber,
   reAnalyzeSingleQuestionApi,
+  resolveQuestionPassageRef,
   resolveQuestionPassageText,
 } from '../utils/questionAnalysisUtils';
 import { QuestionFourStepCard } from './QuestionFourStepCard';
@@ -66,7 +66,7 @@ interface ReadingSplitReviewWorkspaceProps {
   onSaveTest: () => void;
   onUpdateQuestion: (updated: IELTSQuestion) => void;
   onDeleteQuestion: (id: string) => void;
-  onAddQuestion: () => void;
+  onAddQuestion: (passageRef?: 1 | 2 | 3) => void;
   onCopyQuestion: (q: IELTSQuestion) => void;
   onUpdatePassageText: (txt: string) => void;
   onUpdateMultiPassages: (p: { p1: string; p2: string; p3: string }) => void;
@@ -115,6 +115,9 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   const [isAnswerSheetOpen, setIsAnswerSheetOpen] = useState(false);
   const [isReAnalyzingActive, setIsReAnalyzingActive] = useState(false);
   const [reAnalyzeError, setReAnalyzeError] = useState<string | null>(null);
+  // Lets the user open a Passage tab that has no questions yet (e.g. P2/P3
+  // after only P1 was scanned) and still read/edit its passage text.
+  const [emptyPassageView, setEmptyPassageView] = useState<1 | 2 | 3 | null>(null);
   const [splitWidth, setSplitWidth] = useState<number>(() => {
     try {
       const saved = parseFloat(localStorage.getItem('aielts_sp_w') || '');
@@ -129,7 +132,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
       .map((q, idx) => ({
         q,
         idx,
-        pRef: testMode === 'passage' ? passageNumber : getPassageRefFromQuestionNumber(q.num, q.passageRef || 1),
+        pRef: testMode === 'passage' ? passageNumber : resolveQuestionPassageRef(q.num, q.passageRef),
         qNum: parseInt(String(q.num || '').replace(/[^\d]/g, ''), 10) || 999 + idx,
       }))
       .sort((a, b) => a.pRef - b.pRef || a.qNum - b.qNum || a.idx - b.idx)
@@ -162,6 +165,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   useEffect(() => {
     setIsEditingQuestionInline(false);
     setReAnalyzeError(null);
+    setEmptyPassageView(null);
     if (rightScrollRef.current) {
       rightScrollRef.current.scrollTop = 0;
     }
@@ -197,13 +201,19 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
     [orderedQuestions, testMode, passageNumber]
   );
 
-  const activePassageRef: 1 | 2 | 3 = activeQuestion
-    ? testMode === 'passage'
-      ? passageNumber
-      : getPassageRefFromQuestionNumber(activeQuestion.num, activeQuestion.passageRef || 1)
-    : passageNumber;
+  const activePassageRef: 1 | 2 | 3 =
+    emptyPassageView ??
+    (activeQuestion
+      ? testMode === 'passage'
+        ? passageNumber
+        : resolveQuestionPassageRef(activeQuestion.num, activeQuestion.passageRef)
+      : passageNumber);
 
-  const activePassageText = activeQuestion
+  const activePassageText = emptyPassageView
+    ? testMode === 'full_test'
+      ? passages[`p${emptyPassageView}` as keyof typeof passages] || ''
+      : passageText
+    : activeQuestion
     ? resolveQuestionPassageText(activeQuestion, testMode, passageText, passages)
     : testMode === 'full_test'
     ? passages[`p${activePassageRef}` as keyof typeof passages] || passageText
@@ -248,7 +258,10 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   const handleSelectPassageInNav = (pNum: 1 | 2 | 3) => {
     const firstInPassage = navigatorSummary.itemsByPassage[pNum]?.[0];
     if (firstInPassage) {
+      setEmptyPassageView(null);
       setActiveIndex(firstInPassage.index);
+    } else {
+      setEmptyPassageView(pNum);
     }
   };
 
@@ -728,7 +741,14 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
   };
   const pickPassage = (pNum: 1 | 2 | 3) => {
     const first = navigatorSummary.itemsByPassage[pNum]?.[0];
-    if (first) setActiveIndex(first.index);
+    if (first) {
+      setEmptyPassageView(null);
+      setActiveIndex(first.index);
+    } else {
+      // Passage has no parsed questions yet: still switch the left pane so the
+      // user can read/edit it and understand why there are no questions.
+      setEmptyPassageView(pNum);
+    }
     setMv('p');
   };
   const curList = activePassageItems;
@@ -814,7 +834,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
         <button
           type="button"
           onClick={handleToggleMarkReview}
-          disabled={!activeQuestion}
+          disabled={!activeQuestion || emptyPassageView !== null}
           className="sp-tool"
           title={activeQuestion?.markedForReview ? 'Bỏ đánh dấu cần ôn kỹ' : 'Đánh dấu cờ cần ôn kỹ'}
           style={{ padding: '9px 12px', color: activeQuestion?.markedForReview ? 'var(--rd-amber)' : undefined }}
@@ -926,14 +946,28 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
         <section className="sp-pane sp-pane-q" aria-label="Câu sai">
           <div className="sp-pane-head">
             <span className="sp-kicker">CÂU SAI{testMode === 'full_test' ? ` · PASSAGE ${activePassageRef}` : ''}</span>
-            <span className="sp-count">{activeQuestion ? `Câu ${curInList >= 0 ? curInList + 1 : activeIndex + 1}/${curList.length || orderedQuestions.length}` : '0 câu'}</span>
+            <span className="sp-count">
+              {emptyPassageView !== null
+                ? '0 câu'
+                : activeQuestion
+                ? `Câu ${curInList >= 0 ? curInList + 1 : activeIndex + 1}/${curList.length || orderedQuestions.length}`
+                : '0 câu'}
+            </span>
           </div>
           <div ref={rightScrollRef} className="sp-pane-body sp-qbody">
-            {!activeQuestion ? (
+            {emptyPassageView !== null || !activeQuestion ? (
               <div className="sp-empty">
                 <Check className="w-8 h-8 sp-ic" />
                 <b>Passage {activePassageRef} chưa có câu sai</b>
                 <span>Chọn Passage khác ở phía trên hoặc quay lại để quét thêm ảnh.</span>
+                <button
+                  type="button"
+                  onClick={() => onAddQuestion(activePassageRef)}
+                  className="dm-btn dm-btn-primary mt-3 px-4 py-2 text-xs font-bold cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Thêm câu hỏi cho Passage {activePassageRef}</span>
+                </button>
               </div>
             ) : (
               <div className="sp-qwrap space-y-4">
@@ -952,7 +986,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
                       <span>Phân tích lại</span>
                     </button>
                     <button type="button" onClick={() => setIsEditingQuestionInline((v) => !v)} className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border flex items-center gap-1 whitespace-nowrap shrink-0 cursor-pointer ${isEditingQuestionInline ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}><Edit2 className="w-3.5 h-3.5" /><span>{isEditingQuestionInline ? 'Đóng sửa' : 'Sửa câu'}</span></button>
-                    <button type="button" onClick={onAddQuestion} className="p-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer shrink-0" title="Thêm câu hỏi"><Plus className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => onAddQuestion(activePassageRef)} className="p-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer shrink-0" title="Thêm câu hỏi"><Plus className="w-4 h-4" /></button>
                     <button type="button" onClick={() => onCopyQuestion(activeQuestion)} className="p-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 cursor-pointer shrink-0" title="Sao chép câu"><Copy className="w-4 h-4" /></button>
                     <button type="button" onClick={() => onDeleteQuestion(activeQuestion.id)} className="p-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 hover:border-rose-200 cursor-pointer shrink-0" title="Xóa câu"><Trash2 className="w-4 h-4" /></button>
                   </div>

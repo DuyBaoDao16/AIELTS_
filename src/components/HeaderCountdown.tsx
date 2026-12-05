@@ -8,7 +8,7 @@ interface Props {
   hasUnsaved: boolean;
   totalTests: number;
   totalWrongQuestions: number;
-  skillMode?: 'reading' | 'listening';
+  skillMode?: 'reading' | 'listening' | 'writing';
   /** Giao diện sáng/tối, đồng bộ với <html data-theme>. */
   theme: 'light' | 'dark';
   onChangeTheme?: (theme: 'light' | 'dark') => void;

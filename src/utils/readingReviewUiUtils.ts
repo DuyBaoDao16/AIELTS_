@@ -1,5 +1,5 @@
 import type { IELTSQuestion, QuestionOption } from '../types';
-import { getCleanCounterArguments, getPassageRefFromQuestionNumber } from './questionAnalysisUtils';
+import { getCleanCounterArguments, resolveQuestionPassageRef } from './questionAnalysisUtils';
 import { normalizeAnswerPlaceholder, sanitizeBlankPlaceholder } from './wordBankUtils';
 
 export interface ParsedMcqResult {
@@ -594,7 +594,7 @@ export function buildReviewNavigatorSummary(
     const passageRef: 1 | 2 | 3 =
       testMode === 'passage'
         ? forcedPassageNumber
-        : getPassageRefFromQuestionNumber(q.num, q.passageRef || 1);
+        : resolveQuestionPassageRef(q.num, q.passageRef);
     const displayNum = String(q.num || index + 1).replace(/^(?:Câu|Question|Q)\s*/i, '').trim() || String(index + 1);
     const counterArgs = getCleanCounterArguments(q);
 
