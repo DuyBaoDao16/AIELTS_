@@ -211,10 +211,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const signInWithGoogle = async () => {
+    // Trên điện thoại, popup đăng nhập Google thường bị chặn hoặc đóng ngay
+    // (đặc biệt iOS Safari / trình duyệt trong app). Dùng redirect để ổn định hơn.
+    const isMobileBrowser =
+      typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
+
+    if (isMobileBrowser) {
+      await signInWithRedirect(auth, googleProvider);
+      return;
+    }
+
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err: any) {
-      if (err.code === 'auth/popup-blocked' || err.code === 'auth/cancelled-popup-request') {
+      if (
+        err.code === 'auth/popup-blocked' ||
+        err.code === 'auth/cancelled-popup-request' ||
+        err.code === 'auth/operation-not-supported-in-this-environment'
+      ) {
         await signInWithRedirect(auth, googleProvider);
       } else {
         throw err;

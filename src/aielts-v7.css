@@ -1277,4 +1277,32 @@ html body #root .dash-nav .dash-ni.nav-flash,
 html body #root .dash-mh.is-switching::after,
 html body #root .dash-mh.is-switching:after{animation:none !important}
 
+/* ===== Tối ưu dùng trên điện thoại ===== */
+@media (max-width:900px){
+  /* iOS Safari tự phóng to trang khi focus vào ô nhập có font-size < 16px.
+     Giữ mọi ô nhập ở 16px trên mobile để trang không bị zoom lệch.
+     Dùng :not(#aielts-ios-zoom-reset) để tăng độ ưu tiên, vì các rule desktop
+     (vd .ui-metric-row select, .ui-passage-card textarea) cũng dùng !important. */
+  html body #root :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea):not(#aielts-ios-zoom-reset){font-size:16px !important;line-height:1.45 !important}
+
+  /* Bỏ độ trễ 300ms và hạn chế double-tap zoom khi bấm nút. */
+  html body #root button,
+  html body #root a,
+  html body #root [role=button]{touch-action:manipulation}
+
+  /* Vùng bấm dễ hơn trên màn hình cảm ứng. */
+  html body #root .dash-burger{width:42px !important;height:42px !important;min-height:42px !important}
+  html body #root .dash-ni{height:42px !important;min-height:42px !important}
+  html body #root .dash-sync{height:42px !important;min-height:42px !important;flex-shrink:0 !important}
+  html body #root .dash-skill button{height:38px !important;min-height:38px !important}
+  html body #root .sp-back,
+  html body #root .sp-save{min-height:40px !important}
+  html body #root .dash-side{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+  /* Modal (đăng nhập / cài đặt) phải cuộn được khi bàn phím điện thoại mở,
+     tránh trường hợp ô nhập hoặc nút Lưu bị che mất. */
+  .theme-modal{align-items:flex-start !important;overflow-y:auto !important;padding-top:max(16px,env(safe-area-inset-top)) !important;padding-bottom:max(16px,env(safe-area-inset-bottom)) !important}
+  .theme-modal-card{margin:auto !important;max-height:none !important}
+}
+
 
