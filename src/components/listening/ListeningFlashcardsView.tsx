@@ -130,7 +130,7 @@ export const ListeningFlashcardsView: React.FC<Props> = ({ tests, onUpdateQuesti
   };
 
   return (
-    <div className="w-full max-w-[1500px] mx-auto pb-12">
+    <div className="ln-flashcards-root w-full min-w-0 max-w-[1500px] mx-auto pb-12">
       <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
       <div className="flex flex-wrap items-center gap-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs lg:flex-col lg:items-stretch lg:sticky lg:top-4">
         <div className="flex flex-wrap items-center gap-2 lg:flex-col lg:items-start">

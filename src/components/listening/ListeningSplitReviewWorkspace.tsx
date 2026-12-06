@@ -453,7 +453,16 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
   };
 
   const go = (d: number) => { const idx = activeIndex + d; if (idx >= 0 && idx < orderedQuestions.length) setActiveIndex(idx); };
-  const pickPart = (pNum: 1 | 2 | 3 | 4) => { const first = navigatorSummary.itemsByPart[pNum]?.[0]; if (first) setActiveIndex(first.index); setMv('p'); };
+  // On small screens both panes are stacked in one scroll page (neither is hidden),
+  // so switching panes scrolls the chosen pane into view instead of toggling visibility.
+  const focusSplitPane = (pane: 'p' | 'q') => {
+    setMv(pane);
+    if (window.innerWidth > 900) return;
+    requestAnimationFrame(() => {
+      splitMainRef.current?.querySelector(`.sp-pane-${pane}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
+  const pickPart = (pNum: 1 | 2 | 3 | 4) => { const first = navigatorSummary.itemsByPart[pNum]?.[0]; if (first) setActiveIndex(first.index); focusSplitPane('p'); };
   const curList = navigatorSummary.itemsByPart[activePartRef] || [];
   const curInList = curList.findIndex((x) => x.index === activeIndex);
 
@@ -508,8 +517,8 @@ export const ListeningSplitReviewWorkspace: React.FC<ListeningSplitReviewWorkspa
           <span>{orderedQuestions.length} câu sai{typeof correctCount === 'number' && typeof totalCount === 'number' ? ` · Đúng ${correctCount}/${totalCount}` : ''}</span>
         </div>
         <div className="sp-seg" role="tablist">
-          <button type="button" role="tab" aria-selected={mv === 'p'} className={mv === 'p' ? 'on' : ''} onClick={() => setMv('p')}>Transcript</button>
-          <button type="button" role="tab" aria-selected={mv === 'q'} className={mv === 'q' ? 'on' : ''} onClick={() => setMv('q')}>Câu sai</button>
+          <button type="button" role="tab" aria-selected={mv === 'p'} className={mv === 'p' ? 'on' : ''} onClick={() => focusSplitPane('p')}>Transcript</button>
+          <button type="button" role="tab" aria-selected={mv === 'q'} className={mv === 'q' ? 'on' : ''} onClick={() => focusSplitPane('q')}>Câu sai</button>
         </div>
         {bandScore ? <span className="sp-band" title="Band ước tính"><small>Band</small>{bandScore}</span> : null}
         <button type="button" onClick={() => setFontSizeLevel((prev) => ((prev + 1) % 3) as 0 | 1 | 2)} className="sp-tool" title="Thay đổi cỡ chữ transcript" aria-label="Thay đổi cỡ chữ transcript" style={{ padding: '9px 12px' }}>Aa</button>

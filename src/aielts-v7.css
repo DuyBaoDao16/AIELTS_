@@ -59,6 +59,11 @@ html body #root .ui-view[data-view="l-flashcards"] .max-w-3xl>div:first-child>di
 html body #root .ui-view[data-view="l-flashcards"] .max-w-3xl>div:first-child select{flex:1 1 0 !important;min-width:0 !important;width:auto !important}
 html body #root .ui-view[data-view="l-flashcards"] .max-w-3xl>div:first-child>div:last-child{flex:none !important}
 html body #root .ui-view[data-view="l-flashcards"] .max-w-3xl>div.bg-white.rounded-3xl{padding:22px 24px !important}
+/* Listening flashcards live inside ListeningModule's .space-y-5, which v5 turns into a 12-column grid.
+   v5's r4 rule (.ui-view[data-view=r4]>div>:first-child{grid-column:span 4}) then squeezes the whole
+   flashcard UI into 4/12 columns on desktop (>1100px), crushing the wrong-question card next to the
+   320px filter column into a ~100px sliver. Force the flashcard root back to full width. */
+html body #root .ui-view[data-view="r4"] .ln-flashcards-root{grid-column:1/-1 !important;position:static !important;min-width:0 !important}
 @media (min-width:1180px){html body #root .ui-view[data-view="l-list"] .grid.md\:grid-cols-2{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
 html[data-theme=dark] body #root .ui-view[data-view^="l-"] :is([class*="bg-amber-50"],[class*="bg-amber-100"],[class*="bg-yellow-50"],[class*="bg-yellow-100"],[class*="bg-orange-50"],[class*="bg-orange-100"]):not(button):not([class*="bg-amber-500"]){background-color:var(--rd-amber-soft) !important;border-color:var(--rd-amber-line) !important}
 html[data-theme=dark] body #root .ui-view[data-view^="l-"] :is(.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900,.text-amber-950,.text-yellow-600,.text-yellow-700,.text-yellow-800,.text-yellow-900,.text-yellow-950,.text-orange-600,.text-orange-700,.text-orange-800,.text-orange-900,.text-orange-950){color:var(--rd-amber) !important}
@@ -223,11 +228,13 @@ html body #root .sp-root .sp-read h2{margin:6px 0 18px!important;padding-bottom:
 /* Mobile: scroll the whole split workspace as one natural page (no nested inner scroll). */
 .sp-root{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .sp-grip{display:none!important}
-.sp-main{grid-template-columns:1fr!important;flex:none;min-height:auto;overflow:visible;padding:10px 12px}
+.sp-main{grid-template-columns:1fr!important;flex:none;min-height:auto;overflow:visible;padding:10px 12px;gap:12px}
 .sp-pane{min-height:auto;overflow:visible}
 .sp-pane-body{overflow:visible;min-height:auto;max-height:none;padding:16px}
 .sp-top{flex-wrap:wrap;padding:8px 12px;gap:8px;position:sticky;top:0;z-index:5}.sp-title{order:3;flex-basis:100%}.sp-seg{display:inline-flex;margin-left:auto}.sp-band{display:none}
-.sp-mv-p .sp-pane-q,.sp-mv-q .sp-pane-p{display:none}
+/* Keep BOTH panes visible on small screens, stacked in the natural page scroll:
+   hiding the passage/transcript pane here made it unreachable (default mv=q). The
+   Transcript/Câu sai segmented control now scrolls to the chosen pane instead. */
 html body #root .sp-root .sp-read h2{font-size:22px!important}.sp-read p{font-size:15.5px}
 .sp-foot{flex-wrap:wrap;gap:8px;padding:8px 12px;position:sticky;bottom:0;z-index:5}.sp-where{display:none}.sp-dots{order:2;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.sp-step{margin-left:auto}
 .sp-back{padding:8px 11px;font-size:12px}.sp-save{padding:9px 12px}.sp-seg button{padding:6px 10px}

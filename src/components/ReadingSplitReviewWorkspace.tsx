@@ -739,6 +739,15 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
     const idx = activeIndex + d;
     if (idx >= 0 && idx < orderedQuestions.length) setActiveIndex(idx);
   };
+  // On small screens both panes are stacked in one scroll page (neither is hidden),
+  // so switching panes scrolls the chosen pane into view instead of toggling visibility.
+  const focusSplitPane = (pane: 'p' | 'q') => {
+    setMv(pane);
+    if (window.innerWidth > 900) return;
+    requestAnimationFrame(() => {
+      splitMainRef.current?.querySelector(`.sp-pane-${pane}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
   const pickPassage = (pNum: 1 | 2 | 3) => {
     const first = navigatorSummary.itemsByPassage[pNum]?.[0];
     if (first) {
@@ -749,7 +758,7 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
       // user can read/edit it and understand why there are no questions.
       setEmptyPassageView(pNum);
     }
-    setMv('p');
+    focusSplitPane('p');
   };
   const curList = activePassageItems;
   const curInList = curList.findIndex((x) => x.index === activeIndex);
@@ -817,8 +826,8 @@ export const ReadingSplitReviewWorkspace: React.FC<ReadingSplitReviewWorkspacePr
           </span>
         </div>
         <div className="sp-seg" role="tablist">
-          <button type="button" role="tab" aria-selected={mv === 'p'} className={mv === 'p' ? 'on' : ''} onClick={() => setMv('p')}>Bài đọc</button>
-          <button type="button" role="tab" aria-selected={mv === 'q'} className={mv === 'q' ? 'on' : ''} onClick={() => setMv('q')}>Câu sai</button>
+          <button type="button" role="tab" aria-selected={mv === 'p'} className={mv === 'p' ? 'on' : ''} onClick={() => focusSplitPane('p')}>Bài đọc</button>
+          <button type="button" role="tab" aria-selected={mv === 'q'} className={mv === 'q' ? 'on' : ''} onClick={() => focusSplitPane('q')}>Câu sai</button>
         </div>
         {bandScore ? <span className="sp-band" title="Band ước tính"><small>Band</small>{bandScore}</span> : null}
         <button
